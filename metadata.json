@@ -1,0 +1,6 @@
+{
+  "name": "Nexora Nursing",
+  "description": "Android Nursing College Management System for NEXORA COLLEGE OF NURSING covering ANM, GNM, and B.Sc Nursing workflows, RBAC, fees, exams, clinical postings, library, and verified documents.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

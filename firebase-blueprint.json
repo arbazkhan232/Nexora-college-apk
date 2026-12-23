@@ -1,0 +1,801 @@
+{
+  "entities": {
+    "UserAccount": {
+      "title": "UserAccount",
+      "description": "Authenticated or Super Admin pre-provisioned account with RBAC role, module permissions, and activation status. Never stores plaintext passwords.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Firebase Auth UID or deterministic pre-provisioned account ID." },
+        "loginId": { "type": "string", "description": "Optional institutional Login ID assigned by Super Admin (e.g., NX-ADM-0001)." },
+        "email": { "type": "string", "description": "Verified Google account email address." },
+        "displayName": { "type": "string", "description": "Full display name." },
+        "photoUrl": { "type": "string", "description": "Optional avatar URL from Google provider." },
+        "department": { "type": "string", "description": "Optional department or unit." },
+        "phone": { "type": "string", "description": "Optional contact phone number." },
+        "notes": { "type": "string", "description": "Optional administrative notes." },
+        "role": {
+          "type": "string",
+          "enum": ["PENDING", "SUPER_ADMIN", "PRINCIPAL", "ACCOUNTANT", "EXAM_CONTROLLER", "FACULTY", "OFFICE_STAFF", "LIBRARIAN", "STUDENT"]
+        },
+        "status": {
+          "type": "string",
+          "enum": ["PENDING_APPROVAL", "ACTIVE", "DEACTIVATED"]
+        },
+        "permissions": { "type": "array", "description": "Assigned module-wise permission keys (max 20)." },
+        "preProvisioned": { "type": "boolean", "description": "True when created by Super Admin before first Google Sign-In." },
+        "roleAssignedByUid": { "type": "string", "description": "UID of Super Admin who last updated role or status." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp written via FieldValue.serverTimestamp()." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp written via FieldValue.serverTimestamp()." },
+        "lastLoginAt": { "type": "string", "format": "date-time", "description": "Server timestamp written via FieldValue.serverTimestamp()." }
+      },
+      "required": ["userId", "email", "displayName", "role", "status", "permissions", "createdAt", "updatedAt", "lastLoginAt"]
+    },
+    "RoleDefinition": {
+      "title": "RoleDefinition",
+      "description": "Configurable institutional RBAC role metadata and default module-wise permissions.",
+      "type": "object",
+      "properties": {
+        "roleCode": { "type": "string" },
+        "displayName": { "type": "string" },
+        "description": { "type": "string" },
+        "defaultPermissions": { "type": "array", "description": "Default module permission codes (max 20)." },
+        "active": { "type": "boolean" },
+        "displayOrder": { "type": "integer" },
+        "updatedByUid": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["roleCode", "displayName", "description", "defaultPermissions", "active", "displayOrder", "updatedByUid", "createdAt", "updatedAt"]
+    },
+    "PermissionDefinition": {
+      "title": "PermissionDefinition",
+      "description": "Institutional ERP module permission catalog used by role-based access control.",
+      "type": "object",
+      "properties": {
+        "code": { "type": "string" },
+        "displayName": { "type": "string" },
+        "description": { "type": "string" },
+        "category": { "type": "string" },
+        "phaseNumber": { "type": "integer" },
+        "active": { "type": "boolean" },
+        "updatedByUid": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["code", "displayName", "description", "category", "phaseNumber", "active", "updatedByUid", "createdAt", "updatedAt"]
+    },
+    "CourseConfig": {
+      "title": "CourseConfig",
+      "description": "Administratively configurable nursing academic course (ANM, GNM, B.Sc Nursing).",
+      "type": "object",
+      "properties": {
+        "code": { "type": "string" },
+        "name": { "type": "string" },
+        "shortDescription": { "type": "string" },
+        "durationYears": { "type": "integer" },
+        "examSystem": { "type": "string", "enum": ["YEAR_WISE", "SEMESTER_WISE"] },
+        "totalPeriods": { "type": "integer" },
+        "active": { "type": "boolean" },
+        "displayOrder": { "type": "integer" },
+        "updatedByUid": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["code", "name", "shortDescription", "durationYears", "examSystem", "totalPeriods", "active", "displayOrder", "updatedByUid", "createdAt", "updatedAt"]
+    },
+    "AcademicSession": {
+      "title": "AcademicSession",
+      "description": "Configurable academic session window.",
+      "type": "object",
+      "properties": {
+        "label": { "type": "string" },
+        "startYear": { "type": "integer" },
+        "endYear": { "type": "integer" },
+        "active": { "type": "boolean" },
+        "current": { "type": "boolean" },
+        "updatedByUid": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["label", "startYear", "endYear", "active", "current", "updatedByUid", "createdAt", "updatedAt"]
+    },
+    "CollegeSettings": {
+      "title": "CollegeSettings",
+      "description": "Authoritative institutional configuration used across UI headers and document templates.",
+      "type": "object",
+      "properties": {
+        "collegeName": { "type": "string" },
+        "shortName": { "type": "string" },
+        "tagline": { "type": "string" },
+        "contactEmail": { "type": "string" },
+        "contactPhone": { "type": "string" },
+        "campusAddress": { "type": "string" },
+        "affiliationDisclosure": { "type": "string" },
+        "visibility": { "type": "string", "enum": ["INSTITUTIONAL"] },
+        "updatedByUid": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["collegeName", "shortName", "tagline", "affiliationDisclosure", "visibility", "updatedByUid", "createdAt", "updatedAt"]
+    },
+    "AuditLogEntry": {
+      "title": "AuditLogEntry",
+      "description": "Immutable append-only audit trail entry recording authentication, RBAC, and configuration changes.",
+      "type": "object",
+      "properties": {
+        "actorUid": { "type": "string" },
+        "actorEmail": { "type": "string" },
+        "action": { "type": "string" },
+        "targetCollection": { "type": "string" },
+        "targetId": { "type": "string" },
+        "summary": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["actorUid", "actorEmail", "action", "targetCollection", "targetId", "summary", "createdAt"]
+    },
+    "AdmissionApplication": {
+      "title": "AdmissionApplication",
+      "description": "6-step nursing student admission application with personal, academic, course, document verification checklist, and initial fee commitment.",
+      "type": "object",
+      "properties": {
+        "studentId": { "type": "string", "description": "Unique candidate student identifier (e.g., NX-STU-2026-001)." },
+        "admissionNumber": { "type": "string", "description": "Unique institutional admission number." },
+        "registrationNumber": { "type": "string", "description": "Optional council/university registration number." },
+        "fullName": { "type": "string" },
+        "fatherName": { "type": "string" },
+        "motherName": { "type": "string" },
+        "dateOfBirth": { "type": "string" },
+        "gender": { "type": "string", "enum": ["Female", "Male", "Other"] },
+        "bloodGroup": { "type": "string" },
+        "mobile": { "type": "string" },
+        "aadhaarLast4": { "type": "string", "description": "Optional last 4 digits only for privacy." },
+        "permanentAddress": { "type": "string" },
+        "previousQualification": { "type": "string" },
+        "tenthBoard": { "type": "string" },
+        "tenthYear": { "type": "string" },
+        "tenthMarks": { "type": "string" },
+        "twelfthBoard": { "type": "string" },
+        "twelfthYear": { "type": "string" },
+        "twelfthMarks": { "type": "string" },
+        "previousInstitution": { "type": "string" },
+        "courseId": { "type": "string" },
+        "courseCode": { "type": "string" },
+        "courseName": { "type": "string" },
+        "academicSession": { "type": "string" },
+        "entryPeriod": { "type": "integer" },
+        "entryPeriodLabel": { "type": "string" },
+        "verifiedDocCodes": { "type": "array" },
+        "attachedDocNames": { "type": "array" },
+        "admissionFee": { "type": "integer" },
+        "tuitionFee": { "type": "integer" },
+        "practicalFee": { "type": "integer" },
+        "examCentreFee": { "type": "integer" },
+        "concessionAmount": { "type": "integer" },
+        "netPayableFee": { "type": "integer" },
+        "installmentCount": { "type": "integer" },
+        "status": { "type": "string", "enum": ["PENDING", "APPROVED", "REJECTED"] },
+        "reviewNotes": { "type": "string" },
+        "createdByUid": { "type": "string" },
+        "reviewedByUid": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "studentId", "admissionNumber", "fullName", "fatherName", "motherName",
+        "dateOfBirth", "gender", "mobile", "permanentAddress",
+        "previousQualification", "previousInstitution",
+        "courseId", "courseCode", "courseName", "academicSession",
+        "entryPeriod", "entryPeriodLabel",
+        "verifiedDocCodes", "attachedDocNames",
+        "admissionFee", "tuitionFee", "practicalFee", "examCentreFee",
+        "concessionAmount", "netPayableFee", "installmentCount",
+        "status", "createdByUid", "createdAt", "updatedAt"
+      ]
+    },
+    "StudentRecord": {
+      "title": "StudentRecord",
+      "description": "Approved nursing student master profile linked by unique studentId and admissionNumber with promotion, completion, and transfer history.",
+      "type": "object",
+      "properties": {
+        "studentId": { "type": "string" },
+        "admissionId": { "type": "string" },
+        "admissionNumber": { "type": "string" },
+        "registrationNumber": { "type": "string" },
+        "fullName": { "type": "string" },
+        "fatherName": { "type": "string" },
+        "motherName": { "type": "string" },
+        "dateOfBirth": { "type": "string" },
+        "gender": { "type": "string", "enum": ["Female", "Male", "Other"] },
+        "bloodGroup": { "type": "string" },
+        "mobile": { "type": "string" },
+        "aadhaarLast4": { "type": "string" },
+        "permanentAddress": { "type": "string" },
+        "previousQualification": { "type": "string" },
+        "previousInstitution": { "type": "string" },
+        "courseId": { "type": "string" },
+        "courseCode": { "type": "string" },
+        "courseName": { "type": "string" },
+        "examSystem": { "type": "string", "enum": ["YEAR_WISE", "SEMESTER_WISE"] },
+        "academicSession": { "type": "string" },
+        "currentPeriod": { "type": "integer" },
+        "currentPeriodLabel": { "type": "string" },
+        "totalPeriods": { "type": "integer" },
+        "status": { "type": "string", "enum": ["ACTIVE", "PROMOTED", "COMPLETED", "TRANSFERRED", "INACTIVE"] },
+        "transferNotes": { "type": "string" },
+        "verifiedDocCodes": { "type": "array" },
+        "attachedDocNames": { "type": "array" },
+        "initialNetFee": { "type": "integer" },
+        "installmentCount": { "type": "integer" },
+        "historyLog": { "type": "array" },
+        "createdByUid": { "type": "string" },
+        "updatedByUid": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "studentId", "admissionId", "admissionNumber",
+        "fullName", "fatherName", "motherName", "dateOfBirth", "gender",
+        "mobile", "permanentAddress", "previousQualification", "previousInstitution",
+        "courseId", "courseCode", "courseName", "examSystem", "academicSession",
+        "currentPeriod", "currentPeriodLabel", "totalPeriods",
+        "status", "verifiedDocCodes", "attachedDocNames",
+        "initialNetFee", "installmentCount", "historyLog",
+        "createdByUid", "updatedByUid", "createdAt", "updatedAt"
+      ]
+    },
+    "FeeStructureConfig": {
+      "title": "FeeStructureConfig",
+      "description": "Configurable course-wise, year-wise, and semester-wise fee head template.",
+      "type": "object",
+      "properties": {
+        "courseId": { "type": "string" },
+        "courseCode": { "type": "string" },
+        "courseName": { "type": "string" },
+        "academicSession": { "type": "string" },
+        "periodNumber": { "type": "integer" },
+        "periodLabel": { "type": "string" },
+        "admissionFee": { "type": "integer" },
+        "tuitionFee": { "type": "integer" },
+        "developmentFee": { "type": "integer" },
+        "practicalFee": { "type": "integer" },
+        "libraryFee": { "type": "integer" },
+        "examFee": { "type": "integer" },
+        "examCentreFee": { "type": "integer" },
+        "otherCharges": { "type": "integer" },
+        "totalAmount": { "type": "integer" },
+        "installmentCount": { "type": "integer" },
+        "active": { "type": "boolean" },
+        "updatedByUid": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "courseId", "courseCode", "courseName", "academicSession",
+        "periodNumber", "periodLabel",
+        "admissionFee", "tuitionFee", "developmentFee", "practicalFee",
+        "libraryFee", "examFee", "examCentreFee", "otherCharges",
+        "totalAmount", "installmentCount", "active", "updatedByUid",
+        "createdAt", "updatedAt"
+      ]
+    },
+    "StudentFeeLedger": {
+      "title": "StudentFeeLedger",
+      "description": "Per-student fee assessment, concessions, scholarships, fines, paid totals, and outstanding balance.",
+      "type": "object",
+      "properties": {
+        "studentDocId": { "type": "string" },
+        "studentId": { "type": "string" },
+        "studentName": { "type": "string" },
+        "courseCode": { "type": "string" },
+        "courseName": { "type": "string" },
+        "academicSession": { "type": "string" },
+        "periodLabel": { "type": "string" },
+        "totalAssessed": { "type": "integer" },
+        "concessionAmount": { "type": "integer" },
+        "scholarshipAmount": { "type": "integer" },
+        "lateFineAmount": { "type": "integer" },
+        "netPayable": { "type": "integer" },
+        "totalPaid": { "type": "integer" },
+        "balanceDue": { "type": "integer" },
+        "installmentCount": { "type": "integer" },
+        "status": { "type": "string", "enum": ["UNPAID", "PARTIAL", "PAID"] },
+        "updatedByUid": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "studentDocId", "studentId", "studentName", "courseCode", "courseName",
+        "academicSession", "periodLabel",
+        "totalAssessed", "concessionAmount", "scholarshipAmount", "lateFineAmount",
+        "netPayable", "totalPaid", "balanceDue", "installmentCount", "status",
+        "updatedByUid", "createdAt", "updatedAt"
+      ]
+    },
+    "FeeTransactionRecord": {
+      "title": "FeeTransactionRecord",
+      "description": "Strictly immutable append-only payment receipt or traceable fee adjustment record.",
+      "type": "object",
+      "properties": {
+        "receiptNumber": { "type": "string" },
+        "ledgerId": { "type": "string" },
+        "studentDocId": { "type": "string" },
+        "studentId": { "type": "string" },
+        "studentName": { "type": "string" },
+        "courseName": { "type": "string" },
+        "periodLabel": { "type": "string" },
+        "transactionType": { "type": "string", "enum": ["PAYMENT", "ADJUSTMENT_CREDIT", "ADJUSTMENT_DEBIT"] },
+        "feeHead": { "type": "string" },
+        "amount": { "type": "integer" },
+        "paymentMode": { "type": "string" },
+        "referenceNumber": { "type": "string" },
+        "notes": { "type": "string" },
+        "balanceAfter": { "type": "integer" },
+        "recordedByUid": { "type": "string" },
+        "recordedByEmail": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "receiptNumber", "ledgerId", "studentDocId", "studentId", "studentName",
+        "courseName", "periodLabel", "transactionType", "feeHead", "amount",
+        "paymentMode", "balanceAfter", "recordedByUid", "recordedByEmail", "createdAt"
+      ]
+    },
+    "ExamSubjectConfig": {
+      "title": "ExamSubjectConfig",
+      "description": "Administratively configurable subject and max/pass mark thresholds per nursing course and year/semester.",
+      "type": "object",
+      "properties": {
+        "courseId": { "type": "string" },
+        "courseCode": { "type": "string" },
+        "courseName": { "type": "string" },
+        "periodNumber": { "type": "integer" },
+        "periodLabel": { "type": "string" },
+        "subjectCode": { "type": "string" },
+        "subjectName": { "type": "string" },
+        "theoryMax": { "type": "integer" },
+        "theoryPass": { "type": "integer" },
+        "practicalMax": { "type": "integer" },
+        "practicalPass": { "type": "integer" },
+        "internalMax": { "type": "integer" },
+        "internalPass": { "type": "integer" },
+        "clinicalMax": { "type": "integer" },
+        "clinicalPass": { "type": "integer" },
+        "active": { "type": "boolean" },
+        "updatedByUid": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "courseId", "courseCode", "courseName", "periodNumber", "periodLabel",
+        "subjectCode", "subjectName",
+        "theoryMax", "theoryPass", "practicalMax", "practicalPass",
+        "internalMax", "internalPass", "clinicalMax", "clinicalPass",
+        "active", "updatedByUid", "createdAt", "updatedAt"
+      ]
+    },
+    "ExaminationRecord": {
+      "title": "ExaminationRecord",
+      "description": "Regular or supplementary examination session for ANM/GNM year-wise or B.Sc semester-wise programs.",
+      "type": "object",
+      "properties": {
+        "examCode": { "type": "string" },
+        "title": { "type": "string" },
+        "courseId": { "type": "string" },
+        "courseCode": { "type": "string" },
+        "courseName": { "type": "string" },
+        "academicSession": { "type": "string" },
+        "periodNumber": { "type": "integer" },
+        "periodLabel": { "type": "string" },
+        "examType": { "type": "string", "enum": ["REGULAR", "SUPPLEMENTARY"] },
+        "status": { "type": "string", "enum": ["SCHEDULED", "MARKS_ENTRY", "PUBLISHED"] },
+        "centreName": { "type": "string" },
+        "startDate": { "type": "string" },
+        "endDate": { "type": "string" },
+        "minFeeClearanceRequired": { "type": "boolean" },
+        "updatedByUid": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "examCode", "title", "courseId", "courseCode", "courseName",
+        "academicSession", "periodNumber", "periodLabel",
+        "examType", "status", "minFeeClearanceRequired",
+        "updatedByUid", "createdAt", "updatedAt"
+      ]
+    },
+    "ExamTimetableEntry": {
+      "title": "ExamTimetableEntry",
+      "description": "Date, time slot, and room schedule for a subject within an examination.",
+      "type": "object",
+      "properties": {
+        "examId": { "type": "string" },
+        "examCode": { "type": "string" },
+        "subjectId": { "type": "string" },
+        "subjectCode": { "type": "string" },
+        "subjectName": { "type": "string" },
+        "component": { "type": "string", "enum": ["THEORY", "PRACTICAL", "CLINICAL"] },
+        "examDate": { "type": "string" },
+        "timeSlot": { "type": "string" },
+        "roomOrHall": { "type": "string" },
+        "updatedByUid": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "examId", "examCode", "subjectId", "subjectCode", "subjectName",
+        "component", "examDate", "timeSlot", "updatedByUid", "createdAt", "updatedAt"
+      ]
+    },
+    "ExamRegistration": {
+      "title": "ExamRegistration",
+      "description": "Student exam form registration with roll number assignment, fee eligibility check, and centre fee verification.",
+      "type": "object",
+      "properties": {
+        "examId": { "type": "string" },
+        "examCode": { "type": "string" },
+        "examTitle": { "type": "string" },
+        "studentDocId": { "type": "string" },
+        "studentId": { "type": "string" },
+        "studentName": { "type": "string" },
+        "courseCode": { "type": "string" },
+        "courseName": { "type": "string" },
+        "periodLabel": { "type": "string" },
+        "examType": { "type": "string", "enum": ["REGULAR", "SUPPLEMENTARY"] },
+        "rollNumber": { "type": "string" },
+        "feeEligible": { "type": "boolean" },
+        "centreFeeVerified": { "type": "boolean" },
+        "feeBalanceAtCheck": { "type": "integer" },
+        "eligibilityStatus": { "type": "string", "enum": ["PENDING", "ELIGIBLE", "BLOCKED", "ADMIT_READY"] },
+        "backlogSubjectCodes": { "type": "array" },
+        "notes": { "type": "string" },
+        "updatedByUid": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "examId", "examCode", "examTitle", "studentDocId", "studentId",
+        "studentName", "courseCode", "courseName", "periodLabel", "examType",
+        "feeEligible", "centreFeeVerified", "feeBalanceAtCheck",
+        "eligibilityStatus", "backlogSubjectCodes",
+        "updatedByUid", "createdAt", "updatedAt"
+      ]
+    },
+    "ExamMarkRecord": {
+      "title": "ExamMarkRecord",
+      "description": "Subject-wise theory, practical, internal, and clinical marks record for a registered student.",
+      "type": "object",
+      "properties": {
+        "examId": { "type": "string" },
+        "examCode": { "type": "string" },
+        "subjectId": { "type": "string" },
+        "subjectCode": { "type": "string" },
+        "subjectName": { "type": "string" },
+        "studentDocId": { "type": "string" },
+        "studentId": { "type": "string" },
+        "studentName": { "type": "string" },
+        "rollNumber": { "type": "string" },
+        "courseCode": { "type": "string" },
+        "periodLabel": { "type": "string" },
+        "examType": { "type": "string", "enum": ["REGULAR", "SUPPLEMENTARY"] },
+        "theoryObtained": { "type": "integer" },
+        "theoryMax": { "type": "integer" },
+        "practicalObtained": { "type": "integer" },
+        "practicalMax": { "type": "integer" },
+        "internalObtained": { "type": "integer" },
+        "internalMax": { "type": "integer" },
+        "clinicalObtained": { "type": "integer" },
+        "clinicalMax": { "type": "integer" },
+        "totalObtained": { "type": "integer" },
+        "totalMax": { "type": "integer" },
+        "percentage": { "type": "number" },
+        "componentStatus": { "type": "string", "enum": ["PASS", "BACKLOG", "ABSENT"] },
+        "absent": { "type": "boolean" },
+        "enteredByUid": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "examId", "examCode", "subjectId", "subjectCode", "subjectName",
+        "studentDocId", "studentId", "studentName", "courseCode", "periodLabel", "examType",
+        "theoryObtained", "theoryMax", "practicalObtained", "practicalMax",
+        "internalObtained", "internalMax", "clinicalObtained", "clinicalMax",
+        "totalObtained", "totalMax", "percentage", "componentStatus", "absent",
+        "enteredByUid", "createdAt", "updatedAt"
+      ]
+    },
+    "ExamResultSummary": {
+      "title": "ExamResultSummary",
+      "description": "Processed aggregate examination result with grade, pass/backlog status, and backlog subject codes.",
+      "type": "object",
+      "properties": {
+        "examId": { "type": "string" },
+        "examCode": { "type": "string" },
+        "examTitle": { "type": "string" },
+        "studentDocId": { "type": "string" },
+        "studentId": { "type": "string" },
+        "studentName": { "type": "string" },
+        "rollNumber": { "type": "string" },
+        "courseCode": { "type": "string" },
+        "courseName": { "type": "string" },
+        "academicSession": { "type": "string" },
+        "periodLabel": { "type": "string" },
+        "examType": { "type": "string", "enum": ["REGULAR", "SUPPLEMENTARY"] },
+        "totalObtained": { "type": "integer" },
+        "totalMax": { "type": "integer" },
+        "percentage": { "type": "number" },
+        "resultStatus": { "type": "string", "enum": ["PASS", "BACKLOG", "PENDING"] },
+        "gradeLabel": { "type": "string" },
+        "subjectCount": { "type": "integer" },
+        "passedCount": { "type": "integer" },
+        "backlogSubjectCodes": { "type": "array" },
+        "published": { "type": "boolean" },
+        "processedByUid": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "examId", "examCode", "examTitle", "studentDocId", "studentId",
+        "studentName", "courseCode", "courseName", "academicSession",
+        "periodLabel", "examType", "totalObtained", "totalMax", "percentage",
+        "resultStatus", "gradeLabel", "subjectCount", "passedCount",
+        "backlogSubjectCodes", "published", "processedByUid", "createdAt", "updatedAt"
+      ]
+    },
+    "CertificateRecord": {
+      "title": "CertificateRecord",
+      "description": "Issued official college certificate (Bonafide, Transfer, Character) linked to studentId with serial number, purpose, and QR verification token.",
+      "type": "object",
+      "properties": {
+        "certificateNumber": { "type": "string" },
+        "certificateType": { "type": "string", "enum": ["BONAFIDE", "CHARACTER", "STUDY"] },
+        "studentDocId": { "type": "string" },
+        "studentId": { "type": "string" },
+        "admissionNumber": { "type": "string" },
+        "studentName": { "type": "string" },
+        "fatherName": { "type": "string" },
+        "courseCode": { "type": "string" },
+        "courseName": { "type": "string" },
+        "academicSession": { "type": "string" },
+        "periodLabel": { "type": "string" },
+        "purpose": { "type": "string" },
+        "issueDate": { "type": "string" },
+        "verificationCode": { "type": "string" },
+        "status": { "type": "string", "enum": ["ISSUED", "REVOKED"] },
+        "revokeReason": { "type": "string" },
+        "issuedByUid": { "type": "string" },
+        "issuedByEmail": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "certificateNumber", "certificateType", "studentDocId", "studentId",
+        "admissionNumber", "studentName", "fatherName", "courseCode", "courseName",
+        "academicSession", "periodLabel", "purpose", "issueDate", "verificationCode",
+        "status", "issuedByUid", "issuedByEmail", "createdAt", "updatedAt"
+      ]
+    },
+    "GeneratedDocumentRecord": {
+      "title": "GeneratedDocumentRecord",
+      "description": "Immutable issuance register for official college PDFs and PVC ID cards with unique verification codes and revocation support.",
+      "type": "object",
+      "properties": {
+        "documentNumber": { "type": "string" },
+        "documentType": {
+          "type": "string",
+          "enum": ["BONAFIDE_CERTIFICATE", "STUDENT_ID_CARD", "ADMIT_CARD", "MARKSHEET_INTERNAL", "MARKSHEET_EXTERNAL"]
+        },
+        "title": { "type": "string" },
+        "studentDocId": { "type": "string" },
+        "studentId": { "type": "string" },
+        "studentName": { "type": "string" },
+        "courseCode": { "type": "string" },
+        "courseName": { "type": "string" },
+        "periodLabel": { "type": "string" },
+        "examId": { "type": "string" },
+        "examCode": { "type": "string" },
+        "validUpto": { "type": "string" },
+        "issueDate": { "type": "string" },
+        "verificationCode": { "type": "string" },
+        "status": { "type": "string", "enum": ["ISSUED", "REVOKED"] },
+        "revokeReason": { "type": "string" },
+        "issuedByUid": { "type": "string" },
+        "issuedByEmail": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "documentNumber", "documentType", "title", "studentDocId", "studentId",
+        "studentName", "courseCode", "courseName", "periodLabel", "issueDate",
+        "verificationCode", "status", "issuedByUid", "issuedByEmail",
+        "createdAt", "updatedAt"
+      ]
+    },
+    "AttendanceRecord": {
+      "title": "AttendanceRecord",
+      "description": "Daily, subject-wise, practical, or clinical attendance record for an enrolled nursing student.",
+      "type": "object",
+      "properties": {
+        "attendanceDate": { "type": "string" },
+        "sessionType": { "type": "string", "enum": ["THEORY", "PRACTICAL", "CLINICAL"] },
+        "courseId": { "type": "string" },
+        "courseCode": { "type": "string" },
+        "courseName": { "type": "string" },
+        "periodLabel": { "type": "string" },
+        "subjectCode": { "type": "string" },
+        "subjectName": { "type": "string" },
+        "wardOrDepartment": { "type": "string" },
+        "studentDocId": { "type": "string" },
+        "studentId": { "type": "string" },
+        "studentName": { "type": "string" },
+        "status": { "type": "string", "enum": ["PRESENT", "ABSENT", "LATE", "EXCUSED"] },
+        "remarks": { "type": "string" },
+        "markedByUid": { "type": "string" },
+        "markedByEmail": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "attendanceDate", "sessionType", "courseId", "courseCode", "courseName",
+        "periodLabel", "studentDocId", "studentId", "studentName", "status",
+        "markedByUid", "markedByEmail", "createdAt", "updatedAt"
+      ]
+    },
+    "ClinicalPostingRecord": {
+      "title": "ClinicalPostingRecord",
+      "description": "Hospital clinical posting, internship, or community health rotation with required/completed hours and logbook sign-off.",
+      "type": "object",
+      "properties": {
+        "postingCode": { "type": "string" },
+        "studentDocId": { "type": "string" },
+        "studentId": { "type": "string" },
+        "studentName": { "type": "string" },
+        "courseCode": { "type": "string" },
+        "courseName": { "type": "string" },
+        "periodLabel": { "type": "string" },
+        "hospitalName": { "type": "string" },
+        "wardDepartment": { "type": "string" },
+        "postingType": { "type": "string", "enum": ["CLINICAL_POSTING", "INTERNSHIP", "COMMUNITY_HEALTH"] },
+        "startDate": { "type": "string" },
+        "endDate": { "type": "string" },
+        "requiredHours": { "type": "integer" },
+        "completedHours": { "type": "integer" },
+        "supervisorName": { "type": "string" },
+        "logbookVerified": { "type": "boolean" },
+        "status": { "type": "string", "enum": ["PLANNED", "ACTIVE", "COMPLETED", "CANCELLED"] },
+        "remarks": { "type": "string" },
+        "updatedByUid": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "postingCode", "studentDocId", "studentId", "studentName", "courseCode",
+        "courseName", "periodLabel", "hospitalName", "wardDepartment", "postingType",
+        "startDate", "endDate", "requiredHours", "completedHours", "logbookVerified",
+        "status", "updatedByUid", "createdAt", "updatedAt"
+      ]
+    },
+    "PracticalAssessmentRecord": {
+      "title": "PracticalAssessmentRecord",
+      "description": "Clinical logbook procedure evaluation and practical bedside skill assessment.",
+      "type": "object",
+      "properties": {
+        "postingId": { "type": "string" },
+        "studentDocId": { "type": "string" },
+        "studentId": { "type": "string" },
+        "studentName": { "type": "string" },
+        "courseCode": { "type": "string" },
+        "periodLabel": { "type": "string" },
+        "assessmentTitle": { "type": "string" },
+        "procedureOrSkill": { "type": "string" },
+        "assessmentDate": { "type": "string" },
+        "evaluatorName": { "type": "string" },
+        "scoreObtained": { "type": "integer" },
+        "maxScore": { "type": "integer" },
+        "outcome": { "type": "string", "enum": ["COMPETENT", "NEEDS_PRACTICE", "ABSENT"] },
+        "remarks": { "type": "string" },
+        "recordedByUid": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "studentDocId", "studentId", "studentName", "courseCode", "periodLabel",
+        "assessmentTitle", "procedureOrSkill", "assessmentDate", "evaluatorName",
+        "scoreObtained", "maxScore", "outcome", "recordedByUid", "createdAt", "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "UserAccount" },
+      "description": "User accounts with RBAC roles, module permissions, and activation status."
+    },
+    "/roles/{roleId}": {
+      "schema": { "$ref": "RoleDefinition" },
+      "description": "Configurable 8 institutional RBAC roles and default module permissions."
+    },
+    "/permissions/{permissionId}": {
+      "schema": { "$ref": "PermissionDefinition" },
+      "description": "Module-wise ERP permission definitions."
+    },
+    "/courses/{courseId}": {
+      "schema": { "$ref": "CourseConfig" },
+      "description": "Configurable nursing courses: ANM, GNM, and B.Sc Nursing."
+    },
+    "/academicSessions/{sessionId}": {
+      "schema": { "$ref": "AcademicSession" },
+      "description": "Configurable academic sessions."
+    },
+    "/collegeSettings/{settingId}": {
+      "schema": { "$ref": "CollegeSettings" },
+      "description": "Institution settings and verified affiliation disclosures."
+    },
+    "/auditLogs/{logId}": {
+      "schema": { "$ref": "AuditLogEntry" },
+      "description": "Append-only immutable audit logs and login history."
+    },
+    "/admissions/{admissionId}": {
+      "schema": { "$ref": "AdmissionApplication" },
+      "description": "Student admission applications, document checklists, and approval state."
+    },
+    "/students/{studentDocId}": {
+      "schema": { "$ref": "StudentRecord" },
+      "description": "Approved student profiles, promotions, completions, and transfers."
+    },
+    "/feeStructures/{structureId}": {
+      "schema": { "$ref": "FeeStructureConfig" },
+      "description": "Configurable course-wise, year-wise, and semester-wise fee templates."
+    },
+    "/feeLedgers/{ledgerId}": {
+      "schema": { "$ref": "StudentFeeLedger" },
+      "description": "Student fee ledgers with balances, concessions, scholarships, and fines."
+    },
+    "/feeTransactions/{txId}": {
+      "schema": { "$ref": "FeeTransactionRecord" },
+      "description": "Strictly immutable payment transactions and traceable adjustment records."
+    },
+    "/examSubjects/{subjectId}": {
+      "schema": { "$ref": "ExamSubjectConfig" },
+      "description": "Configurable course and period subjects with theory, practical, internal, and clinical mark limits."
+    },
+    "/examinations/{examId}": {
+      "schema": { "$ref": "ExaminationRecord" },
+      "description": "Regular and supplementary examinations for ANM, GNM, and B.Sc Nursing."
+    },
+    "/examTimetables/{entryId}": {
+      "schema": { "$ref": "ExamTimetableEntry" },
+      "description": "Examination timetables with date, time slot, component, and hall."
+    },
+    "/examRegistrations/{regId}": {
+      "schema": { "$ref": "ExamRegistration" },
+      "description": "Student exam forms, fee eligibility checks, centre fee verification, and roll numbers."
+    },
+    "/marks/{markId}": {
+      "schema": { "$ref": "ExamMarkRecord" },
+      "description": "Subject-wise theory, practical, internal, and clinical marks records."
+    },
+    "/results/{resultId}": {
+      "schema": { "$ref": "ExamResultSummary" },
+      "description": "Processed aggregate examination results, grades, and backlog lists."
+    },
+    "/certificates/{certificateId}": {
+      "schema": { "$ref": "CertificateRecord" },
+      "description": "Issued official certificates (Bonafide, Character, Study) with unique serial numbers and QR verification codes."
+    },
+    "/generatedDocuments/{docId}": {
+      "schema": { "$ref": "GeneratedDocumentRecord" },
+      "description": "Issuance register of all generated ID cards, admit cards, marksheets, and certificates."
+    },
+    "/attendance/{attendanceId}": {
+      "schema": { "$ref": "AttendanceRecord" },
+      "description": "Daily, subject-wise, practical, and clinical student attendance records."
+    },
+    "/clinicalPostings/{postingId}": {
+      "schema": { "$ref": "ClinicalPostingRecord" },
+      "description": "Hospital postings, internships, community health rotations, and logbook verification."
+    },
+    "/practicalAssessments/{assessmentId}": {
+      "schema": { "$ref": "PracticalAssessmentRecord" },
+      "description": "Clinical logbook procedure and practical bedside skill evaluations."
+    }
+  }
+}

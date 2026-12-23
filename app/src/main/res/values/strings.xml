@@ -1,0 +1,66 @@
+<resources>
+    <string name="app_name">Nexora Nursing</string>
+    <string name="college_full_name">NEXORA COLLEGE OF NURSING</string>
+    <string name="college_tagline">Academic Excellence in Nursing Education</string>
+    <string name="logo_content_description">Nexora College of Nursing official crest logo</string>
+
+    <string name="auth_title">Sign in to Nexora ERP</string>
+    <string name="auth_subtitle">Sign in with your verified Google account assigned by the Super Admin.</string>
+    <string name="auth_sign_in_google">Sign in with Google</string>
+    <string name="auth_checking_session">Checking session…</string>
+    <string name="auth_signing_in">Signing in…</string>
+    <string name="auth_security_notice_prefix">Self-registration is disabled. Contact the </string>
+    <string name="auth_security_notice_highlight">Super Admin Office</string>
+    <string name="auth_security_notice_suffix"> for role assignment or account access changes.</string>
+    <string name="auth_badge_rbac">Role-Based Access</string>
+    <string name="auth_portal_label">ERP Portal</string>
+    <string name="auth_mode_login">Login</string>
+    <string name="auth_mode_splash">Splash</string>
+    <string name="auth_mode_alerts">Alerts</string>
+    <string name="auth_splash_eyebrow">WELCOME TO</string>
+    <string name="auth_splash_description">Complete Healthcare Education ERP for ANM, GNM &amp; B.Sc Nursing Operations.</string>
+    <string name="auth_splash_cta">Proceed to Login</string>
+    <string name="auth_program_anm">ANM</string>
+    <string name="auth_program_anm_duration">2 Years</string>
+    <string name="auth_program_gnm">GNM</string>
+    <string name="auth_program_gnm_duration">3 Years</string>
+    <string name="auth_program_bsc">B.Sc</string>
+    <string name="auth_program_bsc_duration">4 Years</string>
+    <string name="auth_alert_disabled_title">Account Disabled</string>
+    <string name="auth_alert_disabled_subtitle">Status: Inactive / Suspended by Admin</string>
+    <string name="auth_alert_disabled_body">Your ERP access has been deactivated. Contact the Super Admin or Principal\'s Office to restore your credentials.</string>
+    <string name="auth_alert_return_login">Return to Login</string>
+    <string name="auth_alert_expired_title">Session Expired</string>
+    <string name="auth_alert_expired_subtitle">Timed out after 15 mins of inactivity</string>
+    <string name="auth_alert_expired_body">For student and financial data security, your session was closed automatically. Please sign in again.</string>
+    <string name="auth_alert_sign_in_again">Sign In Again</string>
+    <string name="auth_footer_copyright">© %1$d NEXORA COLLEGE OF NURSING • All Rights Reserved</string>
+
+    <string name="nav_home">Home</string>
+    <string name="nav_admit">Admit</string>
+    <string name="nav_students">Students</string>
+    <string name="nav_fees">Fees</string>
+    <string name="nav_exams">Exams</string>
+    <string name="nav_documents">Documents</string>
+    <string name="nav_attendance">Attendance</string>
+    <string name="nav_users">Users</string>
+    <string name="nav_roles">Roles</string>
+    <string name="nav_courses">Courses</string>
+    <string name="nav_audit">Audit</string>
+
+    <string name="action_sign_out">Sign Out</string>
+    <string name="action_initialize_defaults">Initialize College Defaults</string>
+    <string name="action_seed_rbac">Sync RBAC Defaults</string>
+    <string name="action_create_user">Create Account</string>
+    <string name="action_save">Save Changes</string>
+    <string name="action_cancel">Cancel</string>
+    <string name="action_edit">Edit</string>
+    <string name="action_retry">Retry</string>
+    <string name="action_close">Close</string>
+
+    <string name="pending_approval_title">Account Pending Approval</string>
+    <string name="pending_approval_body">Your Google account is verified and registered as PENDING. Only the Super Admin can assign an institutional role and module permissions before operational records become accessible.</string>
+    <string name="deactivated_account_title">Account Deactivated</string>
+    <string name="deactivated_account_body">Your institutional access has been deactivated by the Super Admin. Contact your administrator if you require reactivation.</string>
+    <string name="error_generic_firestore">Unable to load institutional data. Check your connection and permissions.</string>
+</resources>

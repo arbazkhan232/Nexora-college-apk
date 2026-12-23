@@ -1,0 +1,278 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Examination &amp; Marks Entry — NEXORA COLLEGE OF NURSING</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#15345B',
+        'on-primary': '#FFFFFF',
+        'primary-container': '#D5E3FF',
+        'on-primary-container': '#001C3B',
+        'primary-95': '#EBF1FF',
+        'primary-30': '#2B4770',
+        'secondary': '#159C9A',
+        'on-secondary': '#00201F',
+        'secondary-container': '#AEFFFC',
+        'on-secondary-container': '#00201F',
+        'secondary-30': '#00504E',
+        'secondary-40': '#006A68',
+        'background': '#F5F7FA',
+        'on-background': '#172B4D',
+        'surface': '#FFFFFF',
+        'on-surface': '#172B4D',
+        'surface-container-low': '#F1F0F4',
+        'surface-container': '#EEF0FA',
+        'on-surface-variant': '#43474E',
+        'secondary-text': '#718096',
+        'outline': '#74777F',
+        'outline-variant': '#E0E2EC',
+        'success': '#16865B',
+        'on-success': '#FFFFFF',
+        'success-container': '#BFFFDA',
+        'on-success-container': '#002113',
+        'warning': '#E5A323',
+        'on-warning': '#281900',
+        'warning-container': '#FFEEDA',
+        'on-warning-container': '#432C00',
+        'error': '#D94A4A',
+        'on-error': '#111111',
+        'error-container': '#FFDAD6',
+        'on-error-container': '#410002',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '10px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        '2xl': '32px',
+        'section': '24px',
+      },
+      fontFamily: {
+        'display': ['"Wix Madefor Display"', 'sans-serif'],
+        'headline': ['"Wix Madefor Display"', 'sans-serif'],
+        'title': ['"Instrument Sans"', 'sans-serif'],
+        'body': ['"Instrument Sans"', 'sans-serif'],
+        'label': ['"Instrument Sans"', 'sans-serif'],
+        'mono': ['"Red Hat Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '42px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '30px', letterSpacing: '-0.2px', fontWeight: '700' }],
+        'headline-md': ['20px', { lineHeight: '26px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '21px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '18px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '18px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '14px', letterSpacing: '0.4px', fontWeight: '600' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0.2px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Wix+Madefor+Display:wght@600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Red+Hat+Mono:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-background text-on-surface font-body antialiased">
+  <div class="min-h-[884px] max-w-md mx-auto bg-background flex flex-col pb-24" data-stitch-vh="min-h-[884px]===min-h-screen">
+    <!-- Top App Bar -->
+    <header class="sticky top-0 z-30 bg-primary text-on-primary px-lg py-md flex items-center justify-between gap-sm border-b border-primary-30">
+      <div class="flex items-center gap-sm">
+        <button type="button" aria-label="Go back" class="p-xs rounded hover:bg-primary-30">
+          <span class="material-symbols-outlined text-[22px]" aria-hidden="true">arrow_back</span>
+        </button>
+        <div>
+          <p class="font-headline text-label-sm text-secondary-container">NEXORA COLLEGE OF NURSING</p>
+          <h1 class="font-headline text-title-md text-on-primary">Examination &amp; Marks Entry</h1>
+        </div>
+      </div>
+      <span class="px-sm py-xs rounded-full bg-secondary text-on-secondary font-body text-label-sm">Controller</span>
+    </header>
+
+    <main class="px-lg pt-lg flex flex-col gap-lg">
+      <!-- Dynamic Course & Term Selector -->
+      <section class="bg-surface border border-outline-variant rounded-md p-lg flex flex-col gap-md">
+        <h2 class="font-headline text-title-md text-on-surface">Select Course &amp; Exam Term</h2>
+        <div role="tablist" class="grid grid-cols-3 gap-xs p-xs bg-surface-container-low rounded border border-outline-variant">
+          <button type="button" onclick="selectCourse(&#39;anm&#39;)" id="tab-anm" class="py-sm rounded-sm text-on-surface-variant font-body text-label-sm">ANM (2 Yrs)</button>
+          <button type="button" onclick="selectCourse(&#39;gnm&#39;)" id="tab-gnm" class="py-sm rounded-sm text-on-surface-variant font-body text-label-sm">GNM (3 Yrs)</button>
+          <button type="button" onclick="selectCourse(&#39;bsc&#39;)" id="tab-bsc" class="py-sm rounded-sm bg-primary text-on-primary font-body text-label-sm">B.Sc Nursing</button>
+        </div>
+        <div class="grid grid-cols-2 gap-sm">
+          <label class="flex flex-col gap-xs">
+            <span class="font-body text-body-sm text-on-surface-variant">Year / Semester</span>
+            <select id="term-select" class="min-h-[44px] px-sm rounded border border-outline-variant bg-surface text-body-md">
+              <option>Semester 1</option>
+              <option>Semester 2</option>
+              <option>Semester 3</option>
+              <option selected>Semester 4</option>
+              <option>Semester 5</option>
+              <option>Semester 6</option>
+              <option>Semester 7</option>
+              <option>Semester 8</option>
+            </select>
+          </label>
+          <label class="flex flex-col gap-xs">
+            <span class="font-body text-body-sm text-on-surface-variant">Subject</span>
+            <select class="min-h-[44px] px-sm rounded border border-outline-variant bg-surface text-body-md">
+              <option>Medical-Surgical I</option>
+              <option>Pharmacology</option>
+              <option>Pathology &amp; Genetics</option>
+            </select>
+          </label>
+        </div>
+      </section>
+
+      <!-- Marks Entry Table (Theory, Practical, Internal, Clinical) -->
+      <section class="bg-surface border border-outline-variant rounded-md overflow-hidden">
+        <div class="px-lg py-md border-b border-outline-variant flex items-center justify-between">
+          <div>
+            <h2 class="font-headline text-title-md text-on-surface">Marks Entry Sheet</h2>
+            <p class="font-body text-body-sm text-on-surface-variant">Max: Theory 75 • Internal 25 • Clinical 50</p>
+          </div>
+          <span class="px-sm py-xs rounded-full bg-primary-95 text-primary font-body text-label-sm">Regular</span>
+        </div>
+
+        <div class="divide-y divide-outline-variant">
+          <div class="p-md flex flex-col gap-sm">
+            <div class="flex items-center justify-between">
+              <div>
+                <p class="font-body text-label-lg text-on-surface">Ananya Sharma</p>
+                <p class="font-mono text-body-sm text-primary tabular-nums">Roll: BSC25-014</p>
+              </div>
+              <span class="px-sm py-xs rounded-full bg-success-container text-on-success-container font-body text-label-sm">Pass</span>
+            </div>
+            <div class="grid grid-cols-3 gap-sm">
+              <label class="flex flex-col gap-xs">
+                <span class="font-body text-body-sm text-on-surface-variant">Theory (75)</span>
+                <input type="number" value="62" class="min-h-[40px] px-sm rounded border border-outline-variant text-body-md tabular-nums">
+              </label>
+              <label class="flex flex-col gap-xs">
+                <span class="font-body text-body-sm text-on-surface-variant">Internal (25)</span>
+                <input type="number" value="22" class="min-h-[40px] px-sm rounded border border-outline-variant text-body-md tabular-nums">
+              </label>
+              <label class="flex flex-col gap-xs">
+                <span class="font-body text-body-sm text-on-surface-variant">Clinical (50)</span>
+                <input type="number" value="44" class="min-h-[40px] px-sm rounded border border-outline-variant text-body-md tabular-nums">
+              </label>
+            </div>
+          </div>
+
+          <div class="p-md flex flex-col gap-sm">
+            <div class="flex items-center justify-between">
+              <div>
+                <p class="font-body text-label-lg text-on-surface">Meera Krishnan</p>
+                <p class="font-mono text-body-sm text-primary tabular-nums">Roll: BSC25-019</p>
+              </div>
+              <span class="px-sm py-xs rounded-full bg-warning-container text-on-warning-container font-body text-label-sm">Backlog</span>
+            </div>
+            <div class="grid grid-cols-3 gap-sm">
+              <label class="flex flex-col gap-xs">
+                <span class="font-body text-body-sm text-on-surface-variant">Theory (75)</span>
+                <input type="number" value="24" class="min-h-[40px] px-sm rounded border border-error text-body-md tabular-nums">
+              </label>
+              <label class="flex flex-col gap-xs">
+                <span class="font-body text-body-sm text-on-surface-variant">Internal (25)</span>
+                <input type="number" value="18" class="min-h-[40px] px-sm rounded border border-outline-variant text-body-md tabular-nums">
+              </label>
+              <label class="flex flex-col gap-xs">
+                <span class="font-body text-body-sm text-on-surface-variant">Clinical (50)</span>
+                <input type="number" value="39" class="min-h-[40px] px-sm rounded border border-outline-variant text-body-md tabular-nums">
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <div class="p-lg bg-surface-container-low border-t border-outline-variant flex gap-sm">
+          <button type="button" class="flex-1 min-h-[48px] rounded bg-primary text-on-primary font-body text-label-lg">Save &amp; Process Result</button>
+        </div>
+      </section>
+    </main>
+
+    <!-- Bottom Android Navigation -->
+    <nav aria-label="Exam navigation" class="fixed bottom-0 left-0 right-0 max-w-md mx-auto z-30 bg-surface border-t border-outline-variant px-sm py-xs grid grid-cols-5">
+      <a href="#" class="flex flex-col items-center gap-xs py-xs text-on-surface-variant">
+        <span class="material-symbols-outlined text-[22px]" aria-hidden="true">dashboard</span>
+        <span class="font-body text-label-sm">Home</span>
+      </a>
+      <a href="#" class="flex flex-col items-center gap-xs py-xs text-on-surface-variant">
+        <span class="material-symbols-outlined text-[22px]" aria-hidden="true">groups</span>
+        <span class="font-body text-label-sm">Students</span>
+      </a>
+      <a href="#" class="flex flex-col items-center gap-xs py-xs text-on-surface-variant">
+        <span class="material-symbols-outlined text-[22px]" aria-hidden="true">account_balance_wallet</span>
+        <span class="font-body text-label-sm">Fees</span>
+      </a>
+      <a href="#" class="flex flex-col items-center gap-xs py-xs text-primary">
+        <span class="material-symbols-outlined text-[22px]" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">assignment</span>
+        <span class="font-body text-label-sm">Exams</span>
+      </a>
+      <a href="#" class="flex flex-col items-center gap-xs py-xs text-on-surface-variant">
+        <span class="material-symbols-outlined text-[22px]" aria-hidden="true">campaign</span>
+        <span class="font-body text-label-sm">Notices</span>
+      </a>
+    </nav>
+  </div>
+
+  <script>
+    var termsByCourse = {
+      anm: ['Year 1', 'Year 2'],
+      gnm: ['Year 1', 'Year 2', 'Year 3'],
+      bsc: ['Semester 1', 'Semester 2', 'Semester 3', 'Semester 4', 'Semester 5', 'Semester 6', 'Semester 7', 'Semester 8']
+    };
+    function selectCourse(course) {
+      ['anm', 'gnm', 'bsc'].forEach(function (c) {
+        document.getElementById('tab-' + c).className = (c === course)
+          ? 'py-sm rounded-sm bg-primary text-on-primary font-body text-label-sm'
+          : 'py-sm rounded-sm text-on-surface-variant font-body text-label-sm';
+      });
+      var sel = document.getElementById('term-select');
+      sel.innerHTML = '';
+      termsByCourse[course].forEach(function (t) {
+        var opt = document.createElement('option');
+        opt.textContent = t;
+        sel.appendChild(opt);
+      });
+    }
+  </script>
+
+
+</body></html>

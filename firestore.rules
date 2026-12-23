@@ -1,0 +1,1466 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // ---------- Shared Zero-Trust Primitives ----------
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isTimestampValid(value) {
+      return value is timestamp && value <= request.time;
+    }
+
+    function isBootstrappedSuperAdmin() {
+      return isSignedIn() &&
+             request.auth.token.email_verified == true &&
+             request.auth.token.email == 'arbazkhan727x@gmail.com';
+    }
+
+    function isValidRole(role) {
+      return role in [
+        'PENDING',
+        'SUPER_ADMIN',
+        'PRINCIPAL',
+        'ACCOUNTANT',
+        'EXAM_CONTROLLER',
+        'FACULTY',
+        'OFFICE_STAFF',
+        'LIBRARIAN',
+        'STUDENT'
+      ];
+    }
+
+    function isValidAccountStatus(status) {
+      return status in ['PENDING_APPROVAL', 'ACTIVE', 'DEACTIVATED'];
+    }
+
+    function isValidOptionalString(data, field, maxLen) {
+      return !(field in data) || (data[field] is string && data[field].size() <= maxLen);
+    }
+
+    function isValidOptionalBool(data, field) {
+      return !(field in data) || data[field] is bool;
+    }
+
+    // ---------- Validation Blueprints ----------
+
+    function isValidUserAccount(data) {
+      return data.userId is string && data.userId.size() >= 1 && data.userId.size() <= 128 &&
+             data.email is string && data.email.size() >= 3 && data.email.size() <= 200 &&
+             data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 120 &&
+             isValidOptionalString(data, 'loginId', 40) &&
+             isValidOptionalString(data, 'photoUrl', 500) &&
+             isValidOptionalString(data, 'department', 100) &&
+             isValidOptionalString(data, 'phone', 30) &&
+             isValidOptionalString(data, 'notes', 300) &&
+             isValidOptionalString(data, 'roleAssignedByUid', 128) &&
+             isValidOptionalBool(data, 'preProvisioned') &&
+             data.role is string && isValidRole(data.role) &&
+             data.status is string && isValidAccountStatus(data.status) &&
+             data.permissions is list && data.permissions.size() <= 20 &&
+             (data.permissions.size() == 0 || data.permissions[0] is string) &&
+             isTimestampValid(data.createdAt) &&
+             isTimestampValid(data.updatedAt) &&
+             isTimestampValid(data.lastLoginAt);
+    }
+
+    function isValidRoleDefinition(data) {
+      return data.roleCode is string && isValidRole(data.roleCode) && data.roleCode != 'PENDING' &&
+             data.displayName is string && data.displayName.size() >= 2 && data.displayName.size() <= 60 &&
+             data.description is string && data.description.size() <= 240 &&
+             data.defaultPermissions is list && data.defaultPermissions.size() <= 20 &&
+             (data.defaultPermissions.size() == 0 || data.defaultPermissions[0] is string) &&
+             data.active is bool &&
+             data.displayOrder is int && data.displayOrder >= 1 && data.displayOrder <= 20 &&
+             data.updatedByUid is string && data.updatedByUid.size() >= 1 && data.updatedByUid.size() <= 128 &&
+             isTimestampValid(data.createdAt) &&
+             isTimestampValid(data.updatedAt);
+    }
+
+    function isValidPermissionDefinition(data) {
+      return data.code is string && data.code.size() >= 2 && data.code.size() <= 40 &&
+             data.displayName is string && data.displayName.size() >= 2 && data.displayName.size() <= 80 &&
+             data.description is string && data.description.size() <= 240 &&
+             data.category is string && data.category.size() >= 2 && data.category.size() <= 50 &&
+             data.phaseNumber is int && data.phaseNumber >= 1 && data.phaseNumber <= 12 &&
+             data.active is bool &&
+             data.updatedByUid is string && data.updatedByUid.size() >= 1 && data.updatedByUid.size() <= 128 &&
+             isTimestampValid(data.createdAt) &&
+             isTimestampValid(data.updatedAt);
+    }
+
+    function isValidCourseConfig(data) {
+      return data.code is string && data.code.size() >= 2 && data.code.size() <= 20 &&
+             data.name is string && data.name.size() >= 3 && data.name.size() <= 120 &&
+             data.shortDescription is string && data.shortDescription.size() <= 300 &&
+             data.durationYears is int && data.durationYears >= 1 && data.durationYears <= 6 &&
+             data.examSystem in ['YEAR_WISE', 'SEMESTER_WISE'] &&
+             data.totalPeriods is int && data.totalPeriods >= 1 && data.totalPeriods <= 12 &&
+             data.active is bool &&
+             data.displayOrder is int && data.displayOrder >= 1 && data.displayOrder <= 20 &&
+             data.updatedByUid is string && data.updatedByUid.size() >= 1 && data.updatedByUid.size() <= 128 &&
+             isTimestampValid(data.createdAt) &&
+             isTimestampValid(data.updatedAt);
+    }
+
+    function isValidAcademicSession(data) {
+      return data.label is string && data.label.size() >= 4 && data.label.size() <= 40 &&
+             data.startYear is int && data.startYear >= 2020 && data.startYear <= 2100 &&
+             data.endYear is int && data.endYear >= 2021 && data.endYear <= 2101 &&
+             data.endYear > data.startYear &&
+             data.active is bool &&
+             data.current is bool &&
+             data.updatedByUid is string && data.updatedByUid.size() >= 1 && data.updatedByUid.size() <= 128 &&
+             isTimestampValid(data.createdAt) &&
+             isTimestampValid(data.updatedAt);
+    }
+
+    function isValidCollegeSettings(data) {
+      return data.collegeName is string && data.collegeName.size() >= 3 && data.collegeName.size() <= 160 &&
+             data.shortName is string && data.shortName.size() >= 2 && data.shortName.size() <= 40 &&
+             data.tagline is string && data.tagline.size() <= 160 &&
+             isValidOptionalString(data, 'contactEmail', 160) &&
+             isValidOptionalString(data, 'contactPhone', 40) &&
+             isValidOptionalString(data, 'campusAddress', 300) &&
+             data.affiliationDisclosure is string && data.affiliationDisclosure.size() <= 300 &&
+             data.visibility == 'INSTITUTIONAL' &&
+             data.updatedByUid is string && data.updatedByUid.size() >= 1 && data.updatedByUid.size() <= 128 &&
+             isTimestampValid(data.createdAt) &&
+             isTimestampValid(data.updatedAt);
+    }
+
+    function isValidAuditLog(data) {
+      return data.actorUid is string && data.actorUid.size() >= 1 && data.actorUid.size() <= 128 &&
+             data.actorEmail is string && data.actorEmail.size() <= 200 &&
+             data.action is string && data.action.size() >= 2 && data.action.size() <= 80 &&
+             data.targetCollection is string && data.targetCollection.size() >= 2 && data.targetCollection.size() <= 60 &&
+             data.targetId is string && data.targetId.size() >= 1 && data.targetId.size() <= 128 &&
+             data.summary is string && data.summary.size() >= 3 && data.summary.size() <= 300 &&
+             isTimestampValid(data.createdAt);
+    }
+
+    // ---------- /users/{userId} ----------
+    match /users/{userId} {
+      allow get: if isSignedIn() && isValidId(userId) && (
+        request.auth.uid == userId || isBootstrappedSuperAdmin()
+      );
+      allow list: if isSignedIn() && (
+        resource.data.userId == request.auth.uid || isBootstrappedSuperAdmin()
+      );
+
+      allow create: if isSignedIn() &&
+        isValidId(userId) &&
+        incoming().keys().hasAll(['userId', 'email', 'displayName', 'role', 'status', 'permissions', 'createdAt', 'updatedAt', 'lastLoginAt']) &&
+        incoming().keys().hasOnly([
+          'userId', 'loginId', 'email', 'displayName', 'photoUrl',
+          'department', 'phone', 'notes', 'role', 'status', 'permissions',
+          'preProvisioned', 'roleAssignedByUid', 'createdAt', 'updatedAt', 'lastLoginAt'
+        ]) &&
+        isValidUserAccount(incoming()) &&
+        (
+          (
+            isBootstrappedSuperAdmin() &&
+            incoming().userId == userId
+          ) ||
+          (
+            request.auth.uid == userId &&
+            incoming().userId == request.auth.uid &&
+            incoming().role == 'PENDING' &&
+            incoming().status == 'PENDING_APPROVAL' &&
+            incoming().permissions.size() == 0 &&
+            (!('preProvisioned' in incoming()) || incoming().preProvisioned == false)
+          )
+        );
+
+      allow update: if isSignedIn() &&
+        isValidId(userId) &&
+        isValidUserAccount(incoming()) &&
+        incoming().userId == existing().userId &&
+        incoming().createdAt == existing().createdAt &&
+        (
+          (
+            isBootstrappedSuperAdmin() &&
+            incoming().diff(existing()).affectedKeys().hasOnly([
+              'loginId', 'email', 'displayName', 'photoUrl', 'department',
+              'phone', 'notes', 'role', 'status', 'permissions',
+              'preProvisioned', 'roleAssignedByUid', 'updatedAt', 'lastLoginAt'
+            ])
+          ) ||
+          (
+            request.auth.uid == userId &&
+            incoming().role == existing().role &&
+            incoming().status == existing().status &&
+            incoming().permissions == existing().permissions &&
+            incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'photoUrl', 'updatedAt', 'lastLoginAt'])
+          )
+        );
+
+      allow delete: if false;
+    }
+
+    // ---------- /roles/{roleId} ----------
+    match /roles/{roleId} {
+      allow get: if isSignedIn() && isValidId(roleId) && (
+        resource.data.active == true || isBootstrappedSuperAdmin()
+      );
+      allow list: if isSignedIn() && (
+        resource.data.active == true || isBootstrappedSuperAdmin()
+      );
+
+      allow create: if isBootstrappedSuperAdmin() &&
+        isValidId(roleId) &&
+        incoming().keys().hasAll(['roleCode', 'displayName', 'description', 'defaultPermissions', 'active', 'displayOrder', 'updatedByUid', 'createdAt', 'updatedAt']) &&
+        incoming().keys().hasOnly(['roleCode', 'displayName', 'description', 'defaultPermissions', 'active', 'displayOrder', 'updatedByUid', 'createdAt', 'updatedAt']) &&
+        incoming().updatedByUid == request.auth.uid &&
+        isValidRoleDefinition(incoming());
+
+      allow update: if isBootstrappedSuperAdmin() &&
+        isValidId(roleId) &&
+        isValidRoleDefinition(incoming()) &&
+        incoming().roleCode == existing().roleCode &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedByUid == request.auth.uid &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'description', 'defaultPermissions', 'active', 'displayOrder', 'updatedByUid', 'updatedAt']);
+
+      allow delete: if false;
+    }
+
+    // ---------- /permissions/{permissionId} ----------
+    match /permissions/{permissionId} {
+      allow get: if isSignedIn() && isValidId(permissionId) && (
+        resource.data.active == true || isBootstrappedSuperAdmin()
+      );
+      allow list: if isSignedIn() && (
+        resource.data.active == true || isBootstrappedSuperAdmin()
+      );
+
+      allow create: if isBootstrappedSuperAdmin() &&
+        isValidId(permissionId) &&
+        incoming().keys().hasAll(['code', 'displayName', 'description', 'category', 'phaseNumber', 'active', 'updatedByUid', 'createdAt', 'updatedAt']) &&
+        incoming().keys().hasOnly(['code', 'displayName', 'description', 'category', 'phaseNumber', 'active', 'updatedByUid', 'createdAt', 'updatedAt']) &&
+        incoming().updatedByUid == request.auth.uid &&
+        isValidPermissionDefinition(incoming());
+
+      allow update: if isBootstrappedSuperAdmin() &&
+        isValidId(permissionId) &&
+        isValidPermissionDefinition(incoming()) &&
+        incoming().code == existing().code &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedByUid == request.auth.uid &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'description', 'category', 'phaseNumber', 'active', 'updatedByUid', 'updatedAt']);
+
+      allow delete: if false;
+    }
+
+    // ---------- /courses/{courseId} ----------
+    match /courses/{courseId} {
+      allow get: if isSignedIn() && isValidId(courseId) && (
+        resource.data.active == true || isBootstrappedSuperAdmin()
+      );
+      allow list: if isSignedIn() && (
+        resource.data.active == true || isBootstrappedSuperAdmin()
+      );
+
+      allow create: if isBootstrappedSuperAdmin() &&
+        isValidId(courseId) &&
+        incoming().keys().hasAll(['code', 'name', 'shortDescription', 'durationYears', 'examSystem', 'totalPeriods', 'active', 'displayOrder', 'updatedByUid', 'createdAt', 'updatedAt']) &&
+        incoming().keys().hasOnly(['code', 'name', 'shortDescription', 'durationYears', 'examSystem', 'totalPeriods', 'active', 'displayOrder', 'updatedByUid', 'createdAt', 'updatedAt']) &&
+        incoming().updatedByUid == request.auth.uid &&
+        isValidCourseConfig(incoming());
+
+      allow update: if isBootstrappedSuperAdmin() &&
+        isValidId(courseId) &&
+        isValidCourseConfig(incoming()) &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedByUid == request.auth.uid &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['code', 'name', 'shortDescription', 'durationYears', 'examSystem', 'totalPeriods', 'active', 'displayOrder', 'updatedByUid', 'updatedAt']);
+
+      allow delete: if false;
+    }
+
+    // ---------- /academicSessions/{sessionId} ----------
+    match /academicSessions/{sessionId} {
+      allow get: if isSignedIn() && isValidId(sessionId) && (
+        resource.data.active == true || isBootstrappedSuperAdmin()
+      );
+      allow list: if isSignedIn() && (
+        resource.data.active == true || isBootstrappedSuperAdmin()
+      );
+
+      allow create: if isBootstrappedSuperAdmin() &&
+        isValidId(sessionId) &&
+        incoming().keys().hasAll(['label', 'startYear', 'endYear', 'active', 'current', 'updatedByUid', 'createdAt', 'updatedAt']) &&
+        incoming().keys().hasOnly(['label', 'startYear', 'endYear', 'active', 'current', 'updatedByUid', 'createdAt', 'updatedAt']) &&
+        incoming().updatedByUid == request.auth.uid &&
+        isValidAcademicSession(incoming());
+
+      allow update: if isBootstrappedSuperAdmin() &&
+        isValidId(sessionId) &&
+        isValidAcademicSession(incoming()) &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedByUid == request.auth.uid &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['label', 'startYear', 'endYear', 'active', 'current', 'updatedByUid', 'updatedAt']);
+
+      allow delete: if false;
+    }
+
+    // ---------- /collegeSettings/{settingId} ----------
+    match /collegeSettings/{settingId} {
+      allow get: if isSignedIn() && isValidId(settingId) && (
+        resource.data.visibility == 'INSTITUTIONAL' || isBootstrappedSuperAdmin()
+      );
+      allow list: if isSignedIn() && (
+        resource.data.visibility == 'INSTITUTIONAL' || isBootstrappedSuperAdmin()
+      );
+
+      allow create: if isBootstrappedSuperAdmin() &&
+        isValidId(settingId) &&
+        incoming().keys().hasAll(['collegeName', 'shortName', 'tagline', 'affiliationDisclosure', 'visibility', 'updatedByUid', 'createdAt', 'updatedAt']) &&
+        incoming().keys().hasOnly(['collegeName', 'shortName', 'tagline', 'contactEmail', 'contactPhone', 'campusAddress', 'affiliationDisclosure', 'visibility', 'updatedByUid', 'createdAt', 'updatedAt']) &&
+        incoming().updatedByUid == request.auth.uid &&
+        isValidCollegeSettings(incoming());
+
+      allow update: if isBootstrappedSuperAdmin() &&
+        isValidId(settingId) &&
+        isValidCollegeSettings(incoming()) &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedByUid == request.auth.uid &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['collegeName', 'shortName', 'tagline', 'contactEmail', 'contactPhone', 'campusAddress', 'affiliationDisclosure', 'visibility', 'updatedByUid', 'updatedAt']);
+
+      allow delete: if false;
+    }
+
+    // ---------- /auditLogs/{logId} ----------
+    match /auditLogs/{logId} {
+      allow get: if isSignedIn() && isValidId(logId) && (
+        resource.data.actorUid == request.auth.uid || isBootstrappedSuperAdmin()
+      );
+      allow list: if isSignedIn() && (
+        resource.data.actorUid == request.auth.uid || isBootstrappedSuperAdmin()
+      );
+
+      allow create: if isSignedIn() &&
+        isValidId(logId) &&
+        incoming().keys().hasAll(['actorUid', 'actorEmail', 'action', 'targetCollection', 'targetId', 'summary', 'createdAt']) &&
+        incoming().keys().hasOnly(['actorUid', 'actorEmail', 'action', 'targetCollection', 'targetId', 'summary', 'createdAt']) &&
+        incoming().actorUid == request.auth.uid &&
+        isValidAuditLog(incoming());
+
+      allow update, delete: if false;
+    }
+
+    // ---------- Phase 4 Validation Helpers ----------
+
+    function isValidAdmission(data) {
+      return data.studentId is string && data.studentId.size() >= 3 && data.studentId.size() <= 40 &&
+             data.admissionNumber is string && data.admissionNumber.size() >= 3 && data.admissionNumber.size() <= 40 &&
+             isValidOptionalString(data, 'registrationNumber', 40) &&
+             data.fullName is string && data.fullName.size() >= 2 && data.fullName.size() <= 120 &&
+             data.fatherName is string && data.fatherName.size() >= 1 && data.fatherName.size() <= 120 &&
+             data.motherName is string && data.motherName.size() >= 1 && data.motherName.size() <= 120 &&
+             data.dateOfBirth is string && data.dateOfBirth.size() >= 4 && data.dateOfBirth.size() <= 20 &&
+             data.gender in ['Female', 'Male', 'Other'] &&
+             isValidOptionalString(data, 'bloodGroup', 10) &&
+             data.mobile is string && data.mobile.size() >= 6 && data.mobile.size() <= 24 &&
+             isValidOptionalString(data, 'aadhaarLast4', 12) &&
+             data.permanentAddress is string && data.permanentAddress.size() >= 3 && data.permanentAddress.size() <= 300 &&
+             data.previousQualification is string && data.previousQualification.size() >= 2 && data.previousQualification.size() <= 80 &&
+             isValidOptionalString(data, 'tenthBoard', 60) &&
+             isValidOptionalString(data, 'tenthYear', 10) &&
+             isValidOptionalString(data, 'tenthMarks', 20) &&
+             isValidOptionalString(data, 'twelfthBoard', 60) &&
+             isValidOptionalString(data, 'twelfthYear', 10) &&
+             isValidOptionalString(data, 'twelfthMarks', 20) &&
+             data.previousInstitution is string && data.previousInstitution.size() >= 2 && data.previousInstitution.size() <= 160 &&
+             data.courseId is string && data.courseId.size() >= 1 && data.courseId.size() <= 40 &&
+             data.courseCode is string && data.courseCode.size() >= 2 && data.courseCode.size() <= 20 &&
+             data.courseName is string && data.courseName.size() >= 2 && data.courseName.size() <= 120 &&
+             data.academicSession is string && data.academicSession.size() >= 4 && data.academicSession.size() <= 40 &&
+             data.entryPeriod is int && data.entryPeriod >= 1 && data.entryPeriod <= 12 &&
+             data.entryPeriodLabel is string && data.entryPeriodLabel.size() >= 2 && data.entryPeriodLabel.size() <= 30 &&
+             data.verifiedDocCodes is list && data.verifiedDocCodes.size() <= 12 &&
+             (data.verifiedDocCodes.size() == 0 || data.verifiedDocCodes[0] is string) &&
+             data.attachedDocNames is list && data.attachedDocNames.size() <= 24 &&
+             (data.attachedDocNames.size() == 0 || data.attachedDocNames[0] is string) &&
+             data.admissionFee is int && data.admissionFee >= 0 && data.admissionFee <= 10000000 &&
+             data.tuitionFee is int && data.tuitionFee >= 0 && data.tuitionFee <= 10000000 &&
+             data.practicalFee is int && data.practicalFee >= 0 && data.practicalFee <= 10000000 &&
+             data.examCentreFee is int && data.examCentreFee >= 0 && data.examCentreFee <= 10000000 &&
+             data.concessionAmount is int && data.concessionAmount >= 0 && data.concessionAmount <= 10000000 &&
+             data.netPayableFee is int && data.netPayableFee >= 0 && data.netPayableFee <= 50000000 &&
+             data.installmentCount is int && data.installmentCount >= 1 && data.installmentCount <= 12 &&
+             data.status in ['PENDING', 'APPROVED', 'REJECTED'] &&
+             isValidOptionalString(data, 'reviewNotes', 300) &&
+             data.createdByUid is string && data.createdByUid.size() >= 1 && data.createdByUid.size() <= 128 &&
+             isValidOptionalString(data, 'reviewedByUid', 128) &&
+             isTimestampValid(data.createdAt) &&
+             isTimestampValid(data.updatedAt);
+    }
+
+    function isValidStudent(data) {
+      return data.studentId is string && data.studentId.size() >= 3 && data.studentId.size() <= 40 &&
+             data.admissionId is string && data.admissionId.size() >= 1 && data.admissionId.size() <= 128 &&
+             data.admissionNumber is string && data.admissionNumber.size() >= 3 && data.admissionNumber.size() <= 40 &&
+             isValidOptionalString(data, 'registrationNumber', 40) &&
+             data.fullName is string && data.fullName.size() >= 2 && data.fullName.size() <= 120 &&
+             data.fatherName is string && data.fatherName.size() >= 1 && data.fatherName.size() <= 120 &&
+             data.motherName is string && data.motherName.size() >= 1 && data.motherName.size() <= 120 &&
+             data.dateOfBirth is string && data.dateOfBirth.size() >= 4 && data.dateOfBirth.size() <= 20 &&
+             data.gender in ['Female', 'Male', 'Other'] &&
+             isValidOptionalString(data, 'bloodGroup', 10) &&
+             data.mobile is string && data.mobile.size() >= 6 && data.mobile.size() <= 24 &&
+             isValidOptionalString(data, 'aadhaarLast4', 12) &&
+             data.permanentAddress is string && data.permanentAddress.size() >= 3 && data.permanentAddress.size() <= 300 &&
+             data.previousQualification is string && data.previousQualification.size() >= 2 && data.previousQualification.size() <= 80 &&
+             data.previousInstitution is string && data.previousInstitution.size() >= 2 && data.previousInstitution.size() <= 160 &&
+             data.courseId is string && data.courseId.size() >= 1 && data.courseId.size() <= 40 &&
+             data.courseCode is string && data.courseCode.size() >= 2 && data.courseCode.size() <= 20 &&
+             data.courseName is string && data.courseName.size() >= 2 && data.courseName.size() <= 120 &&
+             data.examSystem in ['YEAR_WISE', 'SEMESTER_WISE'] &&
+             data.academicSession is string && data.academicSession.size() >= 4 && data.academicSession.size() <= 40 &&
+             data.currentPeriod is int && data.currentPeriod >= 1 && data.currentPeriod <= 12 &&
+             data.currentPeriodLabel is string && data.currentPeriodLabel.size() >= 2 && data.currentPeriodLabel.size() <= 30 &&
+             data.totalPeriods is int && data.totalPeriods >= 1 && data.totalPeriods <= 12 &&
+             data.status in ['ACTIVE', 'PROMOTED', 'COMPLETED', 'TRANSFERRED', 'INACTIVE'] &&
+             isValidOptionalString(data, 'transferNotes', 300) &&
+             data.verifiedDocCodes is list && data.verifiedDocCodes.size() <= 12 &&
+             (data.verifiedDocCodes.size() == 0 || data.verifiedDocCodes[0] is string) &&
+             data.attachedDocNames is list && data.attachedDocNames.size() <= 24 &&
+             (data.attachedDocNames.size() == 0 || data.attachedDocNames[0] is string) &&
+             data.initialNetFee is int && data.initialNetFee >= 0 && data.initialNetFee <= 50000000 &&
+             data.installmentCount is int && data.installmentCount >= 1 && data.installmentCount <= 12 &&
+             data.historyLog is list && data.historyLog.size() <= 60 &&
+             (data.historyLog.size() == 0 || data.historyLog[0] is string) &&
+             data.createdByUid is string && data.createdByUid.size() >= 1 && data.createdByUid.size() <= 128 &&
+             data.updatedByUid is string && data.updatedByUid.size() >= 1 && data.updatedByUid.size() <= 128 &&
+             isTimestampValid(data.createdAt) &&
+             isTimestampValid(data.updatedAt);
+    }
+
+    // ---------- /admissions/{admissionId} ----------
+    match /admissions/{admissionId} {
+      allow get: if isSignedIn() && isValidId(admissionId) && (
+        resource.data.createdByUid == request.auth.uid || isBootstrappedSuperAdmin()
+      );
+      allow list: if isSignedIn() && (
+        resource.data.createdByUid == request.auth.uid || isBootstrappedSuperAdmin()
+      );
+
+      allow create: if isBootstrappedSuperAdmin() &&
+        isValidId(admissionId) &&
+        incoming().keys().hasAll([
+          'studentId', 'admissionNumber', 'fullName', 'fatherName', 'motherName',
+          'dateOfBirth', 'gender', 'mobile', 'permanentAddress',
+          'previousQualification', 'previousInstitution',
+          'courseId', 'courseCode', 'courseName', 'academicSession',
+          'entryPeriod', 'entryPeriodLabel',
+          'verifiedDocCodes', 'attachedDocNames',
+          'admissionFee', 'tuitionFee', 'practicalFee', 'examCentreFee',
+          'concessionAmount', 'netPayableFee', 'installmentCount',
+          'status', 'createdByUid', 'createdAt', 'updatedAt'
+        ]) &&
+        incoming().keys().hasOnly([
+          'studentId', 'admissionNumber', 'registrationNumber',
+          'fullName', 'fatherName', 'motherName', 'dateOfBirth', 'gender',
+          'bloodGroup', 'mobile', 'aadhaarLast4', 'permanentAddress',
+          'previousQualification', 'tenthBoard', 'tenthYear', 'tenthMarks',
+          'twelfthBoard', 'twelfthYear', 'twelfthMarks', 'previousInstitution',
+          'courseId', 'courseCode', 'courseName', 'academicSession',
+          'entryPeriod', 'entryPeriodLabel',
+          'verifiedDocCodes', 'attachedDocNames',
+          'admissionFee', 'tuitionFee', 'practicalFee', 'examCentreFee',
+          'concessionAmount', 'netPayableFee', 'installmentCount',
+          'status', 'reviewNotes', 'createdByUid', 'reviewedByUid',
+          'createdAt', 'updatedAt'
+        ]) &&
+        incoming().createdByUid == request.auth.uid &&
+        isValidAdmission(incoming());
+
+      allow update: if isBootstrappedSuperAdmin() &&
+        isValidId(admissionId) &&
+        isValidAdmission(incoming()) &&
+        incoming().studentId == existing().studentId &&
+        incoming().admissionNumber == existing().admissionNumber &&
+        incoming().createdByUid == existing().createdByUid &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'registrationNumber', 'verifiedDocCodes', 'attachedDocNames',
+          'status', 'reviewNotes', 'reviewedByUid', 'updatedAt'
+        ]);
+
+      allow delete: if false;
+    }
+
+    // ---------- /students/{studentDocId} ----------
+    match /students/{studentDocId} {
+      allow get: if isSignedIn() && isValidId(studentDocId) && (
+        resource.data.createdByUid == request.auth.uid || isBootstrappedSuperAdmin()
+      );
+      allow list: if isSignedIn() && (
+        resource.data.createdByUid == request.auth.uid || isBootstrappedSuperAdmin()
+      );
+
+      allow create: if isBootstrappedSuperAdmin() &&
+        isValidId(studentDocId) &&
+        incoming().keys().hasAll([
+          'studentId', 'admissionId', 'admissionNumber',
+          'fullName', 'fatherName', 'motherName', 'dateOfBirth', 'gender',
+          'mobile', 'permanentAddress', 'previousQualification', 'previousInstitution',
+          'courseId', 'courseCode', 'courseName', 'examSystem', 'academicSession',
+          'currentPeriod', 'currentPeriodLabel', 'totalPeriods',
+          'status', 'verifiedDocCodes', 'attachedDocNames',
+          'initialNetFee', 'installmentCount', 'historyLog',
+          'createdByUid', 'updatedByUid', 'createdAt', 'updatedAt'
+        ]) &&
+        incoming().keys().hasOnly([
+          'studentId', 'admissionId', 'admissionNumber', 'registrationNumber',
+          'fullName', 'fatherName', 'motherName', 'dateOfBirth', 'gender',
+          'bloodGroup', 'mobile', 'aadhaarLast4', 'permanentAddress',
+          'previousQualification', 'previousInstitution',
+          'courseId', 'courseCode', 'courseName', 'examSystem', 'academicSession',
+          'currentPeriod', 'currentPeriodLabel', 'totalPeriods',
+          'status', 'transferNotes', 'verifiedDocCodes', 'attachedDocNames',
+          'initialNetFee', 'installmentCount', 'historyLog',
+          'createdByUid', 'updatedByUid', 'createdAt', 'updatedAt'
+        ]) &&
+        incoming().createdByUid == request.auth.uid &&
+        incoming().updatedByUid == request.auth.uid &&
+        isValidStudent(incoming());
+
+      allow update: if isBootstrappedSuperAdmin() &&
+        isValidId(studentDocId) &&
+        isValidStudent(incoming()) &&
+        incoming().studentId == existing().studentId &&
+        incoming().admissionNumber == existing().admissionNumber &&
+        incoming().admissionId == existing().admissionId &&
+        incoming().createdByUid == existing().createdByUid &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedByUid == request.auth.uid &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'registrationNumber', 'mobile', 'permanentAddress', 'bloodGroup',
+          'currentPeriod', 'currentPeriodLabel', 'status', 'transferNotes',
+          'verifiedDocCodes', 'attachedDocNames', 'historyLog',
+          'updatedByUid', 'updatedAt'
+        ]);
+
+      allow delete: if false;
+    }
+
+    // ---------- Phase 5 Fee Management Helpers ----------
+
+    function isValidFeeStructure(data) {
+      return data.courseId is string && data.courseId.size() >= 1 && data.courseId.size() <= 40 &&
+             data.courseCode is string && data.courseCode.size() >= 2 && data.courseCode.size() <= 20 &&
+             data.courseName is string && data.courseName.size() >= 2 && data.courseName.size() <= 120 &&
+             data.academicSession is string && data.academicSession.size() >= 4 && data.academicSession.size() <= 40 &&
+             data.periodNumber is int && data.periodNumber >= 1 && data.periodNumber <= 12 &&
+             data.periodLabel is string && data.periodLabel.size() >= 2 && data.periodLabel.size() <= 30 &&
+             data.admissionFee is int && data.admissionFee >= 0 && data.admissionFee <= 10000000 &&
+             data.tuitionFee is int && data.tuitionFee >= 0 && data.tuitionFee <= 10000000 &&
+             data.developmentFee is int && data.developmentFee >= 0 && data.developmentFee <= 10000000 &&
+             data.practicalFee is int && data.practicalFee >= 0 && data.practicalFee <= 10000000 &&
+             data.libraryFee is int && data.libraryFee >= 0 && data.libraryFee <= 10000000 &&
+             data.examFee is int && data.examFee >= 0 && data.examFee <= 10000000 &&
+             data.examCentreFee is int && data.examCentreFee >= 0 && data.examCentreFee <= 10000000 &&
+             data.otherCharges is int && data.otherCharges >= 0 && data.otherCharges <= 10000000 &&
+             data.totalAmount is int && data.totalAmount >= 0 && data.totalAmount <= 50000000 &&
+             data.installmentCount is int && data.installmentCount >= 1 && data.installmentCount <= 12 &&
+             data.active is bool &&
+             data.updatedByUid is string && data.updatedByUid.size() >= 1 && data.updatedByUid.size() <= 128 &&
+             isTimestampValid(data.createdAt) &&
+             isTimestampValid(data.updatedAt);
+    }
+
+    function isValidFeeLedger(data) {
+      return data.studentDocId is string && data.studentDocId.size() >= 1 && data.studentDocId.size() <= 128 &&
+             data.studentId is string && data.studentId.size() >= 3 && data.studentId.size() <= 40 &&
+             data.studentName is string && data.studentName.size() >= 2 && data.studentName.size() <= 120 &&
+             data.courseCode is string && data.courseCode.size() >= 2 && data.courseCode.size() <= 20 &&
+             data.courseName is string && data.courseName.size() >= 2 && data.courseName.size() <= 120 &&
+             data.academicSession is string && data.academicSession.size() >= 4 && data.academicSession.size() <= 40 &&
+             data.periodLabel is string && data.periodLabel.size() >= 2 && data.periodLabel.size() <= 30 &&
+             data.totalAssessed is int && data.totalAssessed >= 0 && data.totalAssessed <= 50000000 &&
+             data.concessionAmount is int && data.concessionAmount >= 0 && data.concessionAmount <= 50000000 &&
+             data.scholarshipAmount is int && data.scholarshipAmount >= 0 && data.scholarshipAmount <= 50000000 &&
+             data.lateFineAmount is int && data.lateFineAmount >= 0 && data.lateFineAmount <= 10000000 &&
+             data.netPayable is int && data.netPayable >= 0 && data.netPayable <= 50000000 &&
+             data.totalPaid is int && data.totalPaid >= 0 && data.totalPaid <= 50000000 &&
+             data.balanceDue is int && data.balanceDue >= 0 && data.balanceDue <= 50000000 &&
+             data.installmentCount is int && data.installmentCount >= 1 && data.installmentCount <= 12 &&
+             data.status in ['UNPAID', 'PARTIAL', 'PAID'] &&
+             data.updatedByUid is string && data.updatedByUid.size() >= 1 && data.updatedByUid.size() <= 128 &&
+             isTimestampValid(data.createdAt) &&
+             isTimestampValid(data.updatedAt);
+    }
+
+    function isValidFeeTransaction(data) {
+      return data.receiptNumber is string && data.receiptNumber.size() >= 4 && data.receiptNumber.size() <= 40 &&
+             data.ledgerId is string && data.ledgerId.size() >= 1 && data.ledgerId.size() <= 128 &&
+             data.studentDocId is string && data.studentDocId.size() >= 1 && data.studentDocId.size() <= 128 &&
+             data.studentId is string && data.studentId.size() >= 3 && data.studentId.size() <= 40 &&
+             data.studentName is string && data.studentName.size() >= 2 && data.studentName.size() <= 120 &&
+             data.courseName is string && data.courseName.size() >= 2 && data.courseName.size() <= 120 &&
+             data.periodLabel is string && data.periodLabel.size() >= 2 && data.periodLabel.size() <= 30 &&
+             data.transactionType in ['PAYMENT', 'ADJUSTMENT_CREDIT', 'ADJUSTMENT_DEBIT'] &&
+             data.feeHead is string && data.feeHead.size() >= 2 && data.feeHead.size() <= 80 &&
+             data.amount is int && data.amount > 0 && data.amount <= 50000000 &&
+             data.paymentMode is string && data.paymentMode.size() >= 2 && data.paymentMode.size() <= 40 &&
+             isValidOptionalString(data, 'referenceNumber', 60) &&
+             isValidOptionalString(data, 'notes', 300) &&
+             data.balanceAfter is int && data.balanceAfter >= 0 && data.balanceAfter <= 50000000 &&
+             data.recordedByUid is string && data.recordedByUid.size() >= 1 && data.recordedByUid.size() <= 128 &&
+             data.recordedByEmail is string && data.recordedByEmail.size() <= 200 &&
+             isTimestampValid(data.createdAt);
+    }
+
+    // ---------- /feeStructures/{structureId} ----------
+    match /feeStructures/{structureId} {
+      allow get: if isSignedIn() && isValidId(structureId) && (
+        resource.data.active == true || isBootstrappedSuperAdmin()
+      );
+      allow list: if isSignedIn() && (
+        resource.data.active == true || isBootstrappedSuperAdmin()
+      );
+
+      allow create: if isBootstrappedSuperAdmin() &&
+        isValidId(structureId) &&
+        incoming().keys().hasAll([
+          'courseId', 'courseCode', 'courseName', 'academicSession',
+          'periodNumber', 'periodLabel',
+          'admissionFee', 'tuitionFee', 'developmentFee', 'practicalFee',
+          'libraryFee', 'examFee', 'examCentreFee', 'otherCharges',
+          'totalAmount', 'installmentCount', 'active', 'updatedByUid',
+          'createdAt', 'updatedAt'
+        ]) &&
+        incoming().keys().hasOnly([
+          'courseId', 'courseCode', 'courseName', 'academicSession',
+          'periodNumber', 'periodLabel',
+          'admissionFee', 'tuitionFee', 'developmentFee', 'practicalFee',
+          'libraryFee', 'examFee', 'examCentreFee', 'otherCharges',
+          'totalAmount', 'installmentCount', 'active', 'updatedByUid',
+          'createdAt', 'updatedAt'
+        ]) &&
+        incoming().updatedByUid == request.auth.uid &&
+        isValidFeeStructure(incoming());
+
+      allow update: if isBootstrappedSuperAdmin() &&
+        isValidId(structureId) &&
+        isValidFeeStructure(incoming()) &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedByUid == request.auth.uid &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'admissionFee', 'tuitionFee', 'developmentFee', 'practicalFee',
+          'libraryFee', 'examFee', 'examCentreFee', 'otherCharges',
+          'totalAmount', 'installmentCount', 'active', 'updatedByUid', 'updatedAt'
+        ]);
+
+      allow delete: if false;
+    }
+
+    // ---------- /feeLedgers/{ledgerId} ----------
+    match /feeLedgers/{ledgerId} {
+      allow get: if isSignedIn() && isValidId(ledgerId) && (
+        isBootstrappedSuperAdmin() || resource.data.updatedByUid == request.auth.uid
+      );
+      allow list: if isSignedIn() && (
+        isBootstrappedSuperAdmin() || resource.data.updatedByUid == request.auth.uid
+      );
+
+      allow create: if isBootstrappedSuperAdmin() &&
+        isValidId(ledgerId) &&
+        incoming().keys().hasAll([
+          'studentDocId', 'studentId', 'studentName', 'courseCode', 'courseName',
+          'academicSession', 'periodLabel',
+          'totalAssessed', 'concessionAmount', 'scholarshipAmount', 'lateFineAmount',
+          'netPayable', 'totalPaid', 'balanceDue', 'installmentCount', 'status',
+          'updatedByUid', 'createdAt', 'updatedAt'
+        ]) &&
+        incoming().keys().hasOnly([
+          'studentDocId', 'studentId', 'studentName', 'courseCode', 'courseName',
+          'academicSession', 'periodLabel',
+          'totalAssessed', 'concessionAmount', 'scholarshipAmount', 'lateFineAmount',
+          'netPayable', 'totalPaid', 'balanceDue', 'installmentCount', 'status',
+          'updatedByUid', 'createdAt', 'updatedAt'
+        ]) &&
+        incoming().updatedByUid == request.auth.uid &&
+        isValidFeeLedger(incoming());
+
+      allow update: if isBootstrappedSuperAdmin() &&
+        isValidId(ledgerId) &&
+        isValidFeeLedger(incoming()) &&
+        incoming().studentDocId == existing().studentDocId &&
+        incoming().studentId == existing().studentId &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedByUid == request.auth.uid &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'totalAssessed', 'concessionAmount', 'scholarshipAmount', 'lateFineAmount',
+          'netPayable', 'totalPaid', 'balanceDue', 'installmentCount', 'status',
+          'updatedByUid', 'updatedAt'
+        ]);
+
+      allow delete: if false;
+    }
+
+    // ---------- /feeTransactions/{txId} (STRICTLY IMMUTABLE) ----------
+    match /feeTransactions/{txId} {
+      allow get: if isSignedIn() && isValidId(txId) && (
+        isBootstrappedSuperAdmin() || resource.data.recordedByUid == request.auth.uid
+      );
+      allow list: if isSignedIn() && (
+        isBootstrappedSuperAdmin() || resource.data.recordedByUid == request.auth.uid
+      );
+
+      allow create: if isBootstrappedSuperAdmin() &&
+        isValidId(txId) &&
+        incoming().keys().hasAll([
+          'receiptNumber', 'ledgerId', 'studentDocId', 'studentId', 'studentName',
+          'courseName', 'periodLabel', 'transactionType', 'feeHead', 'amount',
+          'paymentMode', 'balanceAfter', 'recordedByUid', 'recordedByEmail', 'createdAt'
+        ]) &&
+        incoming().keys().hasOnly([
+          'receiptNumber', 'ledgerId', 'studentDocId', 'studentId', 'studentName',
+          'courseName', 'periodLabel', 'transactionType', 'feeHead', 'amount',
+          'paymentMode', 'referenceNumber', 'notes', 'balanceAfter',
+          'recordedByUid', 'recordedByEmail', 'createdAt'
+        ]) &&
+        incoming().recordedByUid == request.auth.uid &&
+        isValidFeeTransaction(incoming());
+
+      // Prevent ANY modification or deletion of payment transactions
+      allow update, delete: if false;
+    }
+
+    // ---------- Phase 6 Examination Management Helpers ----------
+
+    function isValidExamSubject(data) {
+      return data.courseId is string && data.courseId.size() >= 1 && data.courseId.size() <= 40 &&
+             data.courseCode is string && data.courseCode.size() >= 2 && data.courseCode.size() <= 20 &&
+             data.courseName is string && data.courseName.size() >= 2 && data.courseName.size() <= 120 &&
+             data.periodNumber is int && data.periodNumber >= 1 && data.periodNumber <= 12 &&
+             data.periodLabel is string && data.periodLabel.size() >= 2 && data.periodLabel.size() <= 30 &&
+             data.subjectCode is string && data.subjectCode.size() >= 2 && data.subjectCode.size() <= 24 &&
+             data.subjectName is string && data.subjectName.size() >= 2 && data.subjectName.size() <= 120 &&
+             data.theoryMax is int && data.theoryMax >= 0 && data.theoryMax <= 500 &&
+             data.theoryPass is int && data.theoryPass >= 0 && data.theoryPass <= data.theoryMax &&
+             data.practicalMax is int && data.practicalMax >= 0 && data.practicalMax <= 500 &&
+             data.practicalPass is int && data.practicalPass >= 0 && data.practicalPass <= data.practicalMax &&
+             data.internalMax is int && data.internalMax >= 0 && data.internalMax <= 500 &&
+             data.internalPass is int && data.internalPass >= 0 && data.internalPass <= data.internalMax &&
+             data.clinicalMax is int && data.clinicalMax >= 0 && data.clinicalMax <= 500 &&
+             data.clinicalPass is int && data.clinicalPass >= 0 && data.clinicalPass <= data.clinicalMax &&
+             data.active is bool &&
+             data.updatedByUid is string && data.updatedByUid.size() >= 1 && data.updatedByUid.size() <= 128 &&
+             isTimestampValid(data.createdAt) &&
+             isTimestampValid(data.updatedAt);
+    }
+
+    function isValidExamination(data) {
+      return data.examCode is string && data.examCode.size() >= 3 && data.examCode.size() <= 40 &&
+             data.title is string && data.title.size() >= 3 && data.title.size() <= 140 &&
+             data.courseId is string && data.courseId.size() >= 1 && data.courseId.size() <= 40 &&
+             data.courseCode is string && data.courseCode.size() >= 2 && data.courseCode.size() <= 20 &&
+             data.courseName is string && data.courseName.size() >= 2 && data.courseName.size() <= 120 &&
+             data.academicSession is string && data.academicSession.size() >= 4 && data.academicSession.size() <= 40 &&
+             data.periodNumber is int && data.periodNumber >= 1 && data.periodNumber <= 12 &&
+             data.periodLabel is string && data.periodLabel.size() >= 2 && data.periodLabel.size() <= 30 &&
+             data.examType in ['REGULAR', 'SUPPLEMENTARY'] &&
+             data.status in ['SCHEDULED', 'MARKS_ENTRY', 'PUBLISHED'] &&
+             isValidOptionalString(data, 'centreName', 140) &&
+             isValidOptionalString(data, 'startDate', 30) &&
+             isValidOptionalString(data, 'endDate', 30) &&
+             data.minFeeClearanceRequired is bool &&
+             data.updatedByUid is string && data.updatedByUid.size() >= 1 && data.updatedByUid.size() <= 128 &&
+             isTimestampValid(data.createdAt) &&
+             isTimestampValid(data.updatedAt);
+    }
+
+    function isValidExamTimetable(data) {
+      return data.examId is string && data.examId.size() >= 1 && data.examId.size() <= 128 &&
+             data.examCode is string && data.examCode.size() >= 3 && data.examCode.size() <= 40 &&
+             data.subjectId is string && data.subjectId.size() >= 1 && data.subjectId.size() <= 128 &&
+             data.subjectCode is string && data.subjectCode.size() >= 2 && data.subjectCode.size() <= 24 &&
+             data.subjectName is string && data.subjectName.size() >= 2 && data.subjectName.size() <= 120 &&
+             data.component in ['THEORY', 'PRACTICAL', 'CLINICAL'] &&
+             data.examDate is string && data.examDate.size() >= 4 && data.examDate.size() <= 30 &&
+             data.timeSlot is string && data.timeSlot.size() >= 2 && data.timeSlot.size() <= 50 &&
+             isValidOptionalString(data, 'roomOrHall', 60) &&
+             data.updatedByUid is string && data.updatedByUid.size() >= 1 && data.updatedByUid.size() <= 128 &&
+             isTimestampValid(data.createdAt) &&
+             isTimestampValid(data.updatedAt);
+    }
+
+    function isValidExamRegistration(data) {
+      return data.examId is string && data.examId.size() >= 1 && data.examId.size() <= 128 &&
+             data.examCode is string && data.examCode.size() >= 3 && data.examCode.size() <= 40 &&
+             data.examTitle is string && data.examTitle.size() >= 3 && data.examTitle.size() <= 140 &&
+             data.studentDocId is string && data.studentDocId.size() >= 1 && data.studentDocId.size() <= 128 &&
+             data.studentId is string && data.studentId.size() >= 3 && data.studentId.size() <= 40 &&
+             data.studentName is string && data.studentName.size() >= 2 && data.studentName.size() <= 120 &&
+             data.courseCode is string && data.courseCode.size() >= 2 && data.courseCode.size() <= 20 &&
+             data.courseName is string && data.courseName.size() >= 2 && data.courseName.size() <= 120 &&
+             data.periodLabel is string && data.periodLabel.size() >= 2 && data.periodLabel.size() <= 30 &&
+             data.examType in ['REGULAR', 'SUPPLEMENTARY'] &&
+             isValidOptionalString(data, 'rollNumber', 40) &&
+             data.feeEligible is bool &&
+             data.centreFeeVerified is bool &&
+             data.feeBalanceAtCheck is int && data.feeBalanceAtCheck >= 0 && data.feeBalanceAtCheck <= 50000000 &&
+             data.eligibilityStatus in ['PENDING', 'ELIGIBLE', 'BLOCKED', 'ADMIT_READY'] &&
+             data.backlogSubjectCodes is list && data.backlogSubjectCodes.size() <= 20 &&
+             (data.backlogSubjectCodes.size() == 0 || data.backlogSubjectCodes[0] is string) &&
+             isValidOptionalString(data, 'notes', 300) &&
+             data.updatedByUid is string && data.updatedByUid.size() >= 1 && data.updatedByUid.size() <= 128 &&
+             isTimestampValid(data.createdAt) &&
+             isTimestampValid(data.updatedAt);
+    }
+
+    function isValidExamMark(data) {
+      return data.examId is string && data.examId.size() >= 1 && data.examId.size() <= 128 &&
+             data.examCode is string && data.examCode.size() >= 3 && data.examCode.size() <= 40 &&
+             data.subjectId is string && data.subjectId.size() >= 1 && data.subjectId.size() <= 128 &&
+             data.subjectCode is string && data.subjectCode.size() >= 2 && data.subjectCode.size() <= 24 &&
+             data.subjectName is string && data.subjectName.size() >= 2 && data.subjectName.size() <= 120 &&
+             data.studentDocId is string && data.studentDocId.size() >= 1 && data.studentDocId.size() <= 128 &&
+             data.studentId is string && data.studentId.size() >= 3 && data.studentId.size() <= 40 &&
+             data.studentName is string && data.studentName.size() >= 2 && data.studentName.size() <= 120 &&
+             isValidOptionalString(data, 'rollNumber', 40) &&
+             data.courseCode is string && data.courseCode.size() >= 2 && data.courseCode.size() <= 20 &&
+             data.periodLabel is string && data.periodLabel.size() >= 2 && data.periodLabel.size() <= 30 &&
+             data.examType in ['REGULAR', 'SUPPLEMENTARY'] &&
+             data.theoryObtained is int && data.theoryObtained >= 0 && data.theoryObtained <= data.theoryMax &&
+             data.theoryMax is int && data.theoryMax >= 0 && data.theoryMax <= 500 &&
+             data.practicalObtained is int && data.practicalObtained >= 0 && data.practicalObtained <= data.practicalMax &&
+             data.practicalMax is int && data.practicalMax >= 0 && data.practicalMax <= 500 &&
+             data.internalObtained is int && data.internalObtained >= 0 && data.internalObtained <= data.internalMax &&
+             data.internalMax is int && data.internalMax >= 0 && data.internalMax <= 500 &&
+             data.clinicalObtained is int && data.clinicalObtained >= 0 && data.clinicalObtained <= data.clinicalMax &&
+             data.clinicalMax is int && data.clinicalMax >= 0 && data.clinicalMax <= 500 &&
+             data.totalObtained is int && data.totalObtained >= 0 && data.totalObtained <= data.totalMax &&
+             data.totalMax is int && data.totalMax >= 0 && data.totalMax <= 2000 &&
+             data.percentage is number && data.percentage >= 0 && data.percentage <= 100 &&
+             data.componentStatus in ['PASS', 'BACKLOG', 'ABSENT'] &&
+             data.absent is bool &&
+             data.enteredByUid is string && data.enteredByUid.size() >= 1 && data.enteredByUid.size() <= 128 &&
+             isTimestampValid(data.createdAt) &&
+             isTimestampValid(data.updatedAt);
+    }
+
+    function isValidExamResult(data) {
+      return data.examId is string && data.examId.size() >= 1 && data.examId.size() <= 128 &&
+             data.examCode is string && data.examCode.size() >= 3 && data.examCode.size() <= 40 &&
+             data.examTitle is string && data.examTitle.size() >= 3 && data.examTitle.size() <= 140 &&
+             data.studentDocId is string && data.studentDocId.size() >= 1 && data.studentDocId.size() <= 128 &&
+             data.studentId is string && data.studentId.size() >= 3 && data.studentId.size() <= 40 &&
+             data.studentName is string && data.studentName.size() >= 2 && data.studentName.size() <= 120 &&
+             isValidOptionalString(data, 'rollNumber', 40) &&
+             data.courseCode is string && data.courseCode.size() >= 2 && data.courseCode.size() <= 20 &&
+             data.courseName is string && data.courseName.size() >= 2 && data.courseName.size() <= 120 &&
+             data.academicSession is string && data.academicSession.size() >= 4 && data.academicSession.size() <= 40 &&
+             data.periodLabel is string && data.periodLabel.size() >= 2 && data.periodLabel.size() <= 30 &&
+             data.examType in ['REGULAR', 'SUPPLEMENTARY'] &&
+             data.totalObtained is int && data.totalObtained >= 0 && data.totalObtained <= data.totalMax &&
+             data.totalMax is int && data.totalMax >= 0 && data.totalMax <= 20000 &&
+             data.percentage is number && data.percentage >= 0 && data.percentage <= 100 &&
+             data.resultStatus in ['PASS', 'BACKLOG', 'PENDING'] &&
+             data.gradeLabel is string && data.gradeLabel.size() >= 1 && data.gradeLabel.size() <= 40 &&
+             data.subjectCount is int && data.subjectCount >= 0 && data.subjectCount <= 30 &&
+             data.passedCount is int && data.passedCount >= 0 && data.passedCount <= data.subjectCount &&
+             data.backlogSubjectCodes is list && data.backlogSubjectCodes.size() <= 20 &&
+             (data.backlogSubjectCodes.size() == 0 || data.backlogSubjectCodes[0] is string) &&
+             data.published is bool &&
+             data.processedByUid is string && data.processedByUid.size() >= 1 && data.processedByUid.size() <= 128 &&
+             isTimestampValid(data.createdAt) &&
+             isTimestampValid(data.updatedAt);
+    }
+
+    // ---------- /examSubjects/{subjectId} ----------
+    match /examSubjects/{subjectId} {
+      allow get: if isSignedIn() && isValidId(subjectId) && (
+        resource.data.active == true || isBootstrappedSuperAdmin()
+      );
+      allow list: if isSignedIn() && (
+        resource.data.active == true || isBootstrappedSuperAdmin()
+      );
+
+      allow create: if isBootstrappedSuperAdmin() &&
+        isValidId(subjectId) &&
+        incoming().keys().hasAll([
+          'courseId', 'courseCode', 'courseName', 'periodNumber', 'periodLabel',
+          'subjectCode', 'subjectName',
+          'theoryMax', 'theoryPass', 'practicalMax', 'practicalPass',
+          'internalMax', 'internalPass', 'clinicalMax', 'clinicalPass',
+          'active', 'updatedByUid', 'createdAt', 'updatedAt'
+        ]) &&
+        incoming().keys().hasOnly([
+          'courseId', 'courseCode', 'courseName', 'periodNumber', 'periodLabel',
+          'subjectCode', 'subjectName',
+          'theoryMax', 'theoryPass', 'practicalMax', 'practicalPass',
+          'internalMax', 'internalPass', 'clinicalMax', 'clinicalPass',
+          'active', 'updatedByUid', 'createdAt', 'updatedAt'
+        ]) &&
+        incoming().updatedByUid == request.auth.uid &&
+        isValidExamSubject(incoming());
+
+      allow update: if isBootstrappedSuperAdmin() &&
+        isValidId(subjectId) &&
+        isValidExamSubject(incoming()) &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedByUid == request.auth.uid &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'subjectName', 'theoryMax', 'theoryPass', 'practicalMax', 'practicalPass',
+          'internalMax', 'internalPass', 'clinicalMax', 'clinicalPass',
+          'active', 'updatedByUid', 'updatedAt'
+        ]);
+
+      allow delete: if false;
+    }
+
+    // ---------- /examinations/{examId} ----------
+    match /examinations/{examId} {
+      allow get: if isSignedIn() && isValidId(examId) && (
+        resource.data.status == 'PUBLISHED' || isBootstrappedSuperAdmin()
+      );
+      allow list: if isSignedIn() && (
+        resource.data.status == 'PUBLISHED' || isBootstrappedSuperAdmin()
+      );
+
+      allow create: if isBootstrappedSuperAdmin() &&
+        isValidId(examId) &&
+        incoming().keys().hasAll([
+          'examCode', 'title', 'courseId', 'courseCode', 'courseName',
+          'academicSession', 'periodNumber', 'periodLabel',
+          'examType', 'status', 'minFeeClearanceRequired',
+          'updatedByUid', 'createdAt', 'updatedAt'
+        ]) &&
+        incoming().keys().hasOnly([
+          'examCode', 'title', 'courseId', 'courseCode', 'courseName',
+          'academicSession', 'periodNumber', 'periodLabel',
+          'examType', 'status', 'centreName', 'startDate', 'endDate',
+          'minFeeClearanceRequired', 'updatedByUid', 'createdAt', 'updatedAt'
+        ]) &&
+        incoming().updatedByUid == request.auth.uid &&
+        isValidExamination(incoming());
+
+      allow update: if isBootstrappedSuperAdmin() &&
+        isValidId(examId) &&
+        isValidExamination(incoming()) &&
+        incoming().examCode == existing().examCode &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedByUid == request.auth.uid &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'title', 'status', 'centreName', 'startDate', 'endDate',
+          'minFeeClearanceRequired', 'updatedByUid', 'updatedAt'
+        ]);
+
+      allow delete: if false;
+    }
+
+    // ---------- /examTimetables/{entryId} ----------
+    match /examTimetables/{entryId} {
+      allow get: if isSignedIn() && isValidId(entryId) && (
+        isBootstrappedSuperAdmin() || resource.data.updatedByUid == request.auth.uid
+      );
+      allow list: if isSignedIn() && (
+        isBootstrappedSuperAdmin() || resource.data.updatedByUid == request.auth.uid
+      );
+
+      allow create: if isBootstrappedSuperAdmin() &&
+        isValidId(entryId) &&
+        incoming().keys().hasAll([
+          'examId', 'examCode', 'subjectId', 'subjectCode', 'subjectName',
+          'component', 'examDate', 'timeSlot', 'updatedByUid', 'createdAt', 'updatedAt'
+        ]) &&
+        incoming().keys().hasOnly([
+          'examId', 'examCode', 'subjectId', 'subjectCode', 'subjectName',
+          'component', 'examDate', 'timeSlot', 'roomOrHall',
+          'updatedByUid', 'createdAt', 'updatedAt'
+        ]) &&
+        incoming().updatedByUid == request.auth.uid &&
+        isValidExamTimetable(incoming());
+
+      allow update: if isBootstrappedSuperAdmin() &&
+        isValidId(entryId) &&
+        isValidExamTimetable(incoming()) &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedByUid == request.auth.uid &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'component', 'examDate', 'timeSlot', 'roomOrHall', 'updatedByUid', 'updatedAt'
+        ]);
+
+      allow delete: if false;
+    }
+
+    // ---------- /examRegistrations/{regId} ----------
+    match /examRegistrations/{regId} {
+      allow get: if isSignedIn() && isValidId(regId) && (
+        isBootstrappedSuperAdmin() || resource.data.updatedByUid == request.auth.uid
+      );
+      allow list: if isSignedIn() && (
+        isBootstrappedSuperAdmin() || resource.data.updatedByUid == request.auth.uid
+      );
+
+      allow create: if isBootstrappedSuperAdmin() &&
+        isValidId(regId) &&
+        incoming().keys().hasAll([
+          'examId', 'examCode', 'examTitle', 'studentDocId', 'studentId',
+          'studentName', 'courseCode', 'courseName', 'periodLabel', 'examType',
+          'feeEligible', 'centreFeeVerified', 'feeBalanceAtCheck',
+          'eligibilityStatus', 'backlogSubjectCodes',
+          'updatedByUid', 'createdAt', 'updatedAt'
+        ]) &&
+        incoming().keys().hasOnly([
+          'examId', 'examCode', 'examTitle', 'studentDocId', 'studentId',
+          'studentName', 'courseCode', 'courseName', 'periodLabel', 'examType',
+          'rollNumber', 'feeEligible', 'centreFeeVerified', 'feeBalanceAtCheck',
+          'eligibilityStatus', 'backlogSubjectCodes', 'notes',
+          'updatedByUid', 'createdAt', 'updatedAt'
+        ]) &&
+        incoming().updatedByUid == request.auth.uid &&
+        isValidExamRegistration(incoming());
+
+      allow update: if isBootstrappedSuperAdmin() &&
+        isValidId(regId) &&
+        isValidExamRegistration(incoming()) &&
+        incoming().examId == existing().examId &&
+        incoming().studentId == existing().studentId &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedByUid == request.auth.uid &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'rollNumber', 'feeEligible', 'centreFeeVerified', 'feeBalanceAtCheck',
+          'eligibilityStatus', 'backlogSubjectCodes', 'notes', 'updatedByUid', 'updatedAt'
+        ]);
+
+      allow delete: if false;
+    }
+
+    // ---------- /marks/{markId} ----------
+    match /marks/{markId} {
+      allow get: if isSignedIn() && isValidId(markId) && (
+        isBootstrappedSuperAdmin() || resource.data.enteredByUid == request.auth.uid
+      );
+      allow list: if isSignedIn() && (
+        isBootstrappedSuperAdmin() || resource.data.enteredByUid == request.auth.uid
+      );
+
+      allow create: if isBootstrappedSuperAdmin() &&
+        isValidId(markId) &&
+        incoming().keys().hasAll([
+          'examId', 'examCode', 'subjectId', 'subjectCode', 'subjectName',
+          'studentDocId', 'studentId', 'studentName', 'courseCode', 'periodLabel', 'examType',
+          'theoryObtained', 'theoryMax', 'practicalObtained', 'practicalMax',
+          'internalObtained', 'internalMax', 'clinicalObtained', 'clinicalMax',
+          'totalObtained', 'totalMax', 'percentage', 'componentStatus', 'absent',
+          'enteredByUid', 'createdAt', 'updatedAt'
+        ]) &&
+        incoming().keys().hasOnly([
+          'examId', 'examCode', 'subjectId', 'subjectCode', 'subjectName',
+          'studentDocId', 'studentId', 'studentName', 'rollNumber', 'courseCode', 'periodLabel', 'examType',
+          'theoryObtained', 'theoryMax', 'practicalObtained', 'practicalMax',
+          'internalObtained', 'internalMax', 'clinicalObtained', 'clinicalMax',
+          'totalObtained', 'totalMax', 'percentage', 'componentStatus', 'absent',
+          'enteredByUid', 'createdAt', 'updatedAt'
+        ]) &&
+        incoming().enteredByUid == request.auth.uid &&
+        isValidExamMark(incoming());
+
+      allow update: if isBootstrappedSuperAdmin() &&
+        isValidId(markId) &&
+        isValidExamMark(incoming()) &&
+        incoming().examId == existing().examId &&
+        incoming().subjectId == existing().subjectId &&
+        incoming().studentId == existing().studentId &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().enteredByUid == request.auth.uid &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'rollNumber', 'theoryObtained', 'practicalObtained', 'internalObtained', 'clinicalObtained',
+          'totalObtained', 'totalMax', 'percentage', 'componentStatus', 'absent',
+          'enteredByUid', 'updatedAt'
+        ]);
+
+      allow delete: if false;
+    }
+
+    // ---------- /results/{resultId} ----------
+    match /results/{resultId} {
+      allow get: if isSignedIn() && isValidId(resultId) && (
+        resource.data.published == true || isBootstrappedSuperAdmin()
+      );
+      allow list: if isSignedIn() && (
+        resource.data.published == true || isBootstrappedSuperAdmin()
+      );
+
+      allow create: if isBootstrappedSuperAdmin() &&
+        isValidId(resultId) &&
+        incoming().keys().hasAll([
+          'examId', 'examCode', 'examTitle', 'studentDocId', 'studentId',
+          'studentName', 'courseCode', 'courseName', 'academicSession',
+          'periodLabel', 'examType', 'totalObtained', 'totalMax', 'percentage',
+          'resultStatus', 'gradeLabel', 'subjectCount', 'passedCount',
+          'backlogSubjectCodes', 'published', 'processedByUid', 'createdAt', 'updatedAt'
+        ]) &&
+        incoming().keys().hasOnly([
+          'examId', 'examCode', 'examTitle', 'studentDocId', 'studentId',
+          'studentName', 'rollNumber', 'courseCode', 'courseName', 'academicSession',
+          'periodLabel', 'examType', 'totalObtained', 'totalMax', 'percentage',
+          'resultStatus', 'gradeLabel', 'subjectCount', 'passedCount',
+          'backlogSubjectCodes', 'published', 'processedByUid', 'createdAt', 'updatedAt'
+        ]) &&
+        incoming().processedByUid == request.auth.uid &&
+        isValidExamResult(incoming());
+
+      allow update: if isBootstrappedSuperAdmin() &&
+        isValidId(resultId) &&
+        isValidExamResult(incoming()) &&
+        incoming().examId == existing().examId &&
+        incoming().studentId == existing().studentId &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().processedByUid == request.auth.uid &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'rollNumber', 'totalObtained', 'totalMax', 'percentage',
+          'resultStatus', 'gradeLabel', 'subjectCount', 'passedCount',
+          'backlogSubjectCodes', 'published', 'processedByUid', 'updatedAt'
+        ]);
+
+      allow delete: if false;
+    }
+
+    // ---------- Phase 7 Documents, ID Cards & Marksheets Helpers ----------
+
+    function isValidCertificate(data) {
+      return data.certificateNumber is string && data.certificateNumber.size() >= 4 && data.certificateNumber.size() <= 40 &&
+             data.certificateType in ['BONAFIDE', 'CHARACTER', 'STUDY'] &&
+             data.studentDocId is string && data.studentDocId.size() >= 1 && data.studentDocId.size() <= 128 &&
+             data.studentId is string && data.studentId.size() >= 3 && data.studentId.size() <= 40 &&
+             data.admissionNumber is string && data.admissionNumber.size() >= 3 && data.admissionNumber.size() <= 40 &&
+             data.studentName is string && data.studentName.size() >= 2 && data.studentName.size() <= 120 &&
+             data.fatherName is string && data.fatherName.size() >= 1 && data.fatherName.size() <= 120 &&
+             data.courseCode is string && data.courseCode.size() >= 2 && data.courseCode.size() <= 20 &&
+             data.courseName is string && data.courseName.size() >= 2 && data.courseName.size() <= 120 &&
+             data.academicSession is string && data.academicSession.size() >= 4 && data.academicSession.size() <= 40 &&
+             data.periodLabel is string && data.periodLabel.size() >= 2 && data.periodLabel.size() <= 30 &&
+             data.purpose is string && data.purpose.size() >= 2 && data.purpose.size() <= 200 &&
+             data.issueDate is string && data.issueDate.size() >= 4 && data.issueDate.size() <= 30 &&
+             data.verificationCode is string && data.verificationCode.size() >= 6 && data.verificationCode.size() <= 48 &&
+             data.status in ['ISSUED', 'REVOKED'] &&
+             isValidOptionalString(data, 'revokeReason', 240) &&
+             data.issuedByUid is string && data.issuedByUid.size() >= 1 && data.issuedByUid.size() <= 128 &&
+             data.issuedByEmail is string && data.issuedByEmail.size() <= 200 &&
+             isTimestampValid(data.createdAt) &&
+             isTimestampValid(data.updatedAt);
+    }
+
+    function isValidGeneratedDocument(data) {
+      return data.documentNumber is string && data.documentNumber.size() >= 4 && data.documentNumber.size() <= 48 &&
+             data.documentType in [
+               'BONAFIDE_CERTIFICATE',
+               'STUDENT_ID_CARD',
+               'ADMIT_CARD',
+               'MARKSHEET_INTERNAL',
+               'MARKSHEET_EXTERNAL'
+             ] &&
+             data.title is string && data.title.size() >= 3 && data.title.size() <= 160 &&
+             data.studentDocId is string && data.studentDocId.size() >= 1 && data.studentDocId.size() <= 128 &&
+             data.studentId is string && data.studentId.size() >= 3 && data.studentId.size() <= 40 &&
+             data.studentName is string && data.studentName.size() >= 2 && data.studentName.size() <= 120 &&
+             data.courseCode is string && data.courseCode.size() >= 2 && data.courseCode.size() <= 20 &&
+             data.courseName is string && data.courseName.size() >= 2 && data.courseName.size() <= 120 &&
+             data.periodLabel is string && data.periodLabel.size() >= 2 && data.periodLabel.size() <= 30 &&
+             isValidOptionalString(data, 'examId', 128) &&
+             isValidOptionalString(data, 'examCode', 40) &&
+             isValidOptionalString(data, 'validUpto', 30) &&
+             data.issueDate is string && data.issueDate.size() >= 4 && data.issueDate.size() <= 30 &&
+             data.verificationCode is string && data.verificationCode.size() >= 6 && data.verificationCode.size() <= 48 &&
+             data.status in ['ISSUED', 'REVOKED'] &&
+             isValidOptionalString(data, 'revokeReason', 240) &&
+             data.issuedByUid is string && data.issuedByUid.size() >= 1 && data.issuedByUid.size() <= 128 &&
+             data.issuedByEmail is string && data.issuedByEmail.size() <= 200 &&
+             isTimestampValid(data.createdAt) &&
+             isTimestampValid(data.updatedAt);
+    }
+
+    // ---------- /certificates/{certificateId} ----------
+    match /certificates/{certificateId} {
+      allow get: if isSignedIn() && isValidId(certificateId) && (
+        isBootstrappedSuperAdmin() || resource.data.issuedByUid == request.auth.uid
+      );
+      allow list: if isSignedIn() && (
+        isBootstrappedSuperAdmin() || resource.data.issuedByUid == request.auth.uid
+      );
+
+      allow create: if isBootstrappedSuperAdmin() &&
+        isValidId(certificateId) &&
+        incoming().keys().hasAll([
+          'certificateNumber', 'certificateType', 'studentDocId', 'studentId',
+          'admissionNumber', 'studentName', 'fatherName', 'courseCode', 'courseName',
+          'academicSession', 'periodLabel', 'purpose', 'issueDate', 'verificationCode',
+          'status', 'issuedByUid', 'issuedByEmail', 'createdAt', 'updatedAt'
+        ]) &&
+        incoming().keys().hasOnly([
+          'certificateNumber', 'certificateType', 'studentDocId', 'studentId',
+          'admissionNumber', 'studentName', 'fatherName', 'courseCode', 'courseName',
+          'academicSession', 'periodLabel', 'purpose', 'issueDate', 'verificationCode',
+          'status', 'revokeReason', 'issuedByUid', 'issuedByEmail', 'createdAt', 'updatedAt'
+        ]) &&
+        incoming().issuedByUid == request.auth.uid &&
+        incoming().status == 'ISSUED' &&
+        isValidCertificate(incoming());
+
+      allow update: if isBootstrappedSuperAdmin() &&
+        isValidId(certificateId) &&
+        isValidCertificate(incoming()) &&
+        incoming().certificateNumber == existing().certificateNumber &&
+        incoming().verificationCode == existing().verificationCode &&
+        incoming().studentId == existing().studentId &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().issuedByUid == existing().issuedByUid &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['status', 'revokeReason', 'updatedAt']);
+
+      allow delete: if false;
+    }
+
+    // ---------- /generatedDocuments/{docId} ----------
+    match /generatedDocuments/{docId} {
+      allow get: if isSignedIn() && isValidId(docId) && (
+        isBootstrappedSuperAdmin() || resource.data.issuedByUid == request.auth.uid
+      );
+      allow list: if isSignedIn() && (
+        isBootstrappedSuperAdmin() || resource.data.issuedByUid == request.auth.uid
+      );
+
+      allow create: if isBootstrappedSuperAdmin() &&
+        isValidId(docId) &&
+        incoming().keys().hasAll([
+          'documentNumber', 'documentType', 'title', 'studentDocId', 'studentId',
+          'studentName', 'courseCode', 'courseName', 'periodLabel', 'issueDate',
+          'verificationCode', 'status', 'issuedByUid', 'issuedByEmail',
+          'createdAt', 'updatedAt'
+        ]) &&
+        incoming().keys().hasOnly([
+          'documentNumber', 'documentType', 'title', 'studentDocId', 'studentId',
+          'studentName', 'courseCode', 'courseName', 'periodLabel',
+          'examId', 'examCode', 'validUpto', 'issueDate', 'verificationCode',
+          'status', 'revokeReason', 'issuedByUid', 'issuedByEmail',
+          'createdAt', 'updatedAt'
+        ]) &&
+        incoming().issuedByUid == request.auth.uid &&
+        incoming().status == 'ISSUED' &&
+        isValidGeneratedDocument(incoming());
+
+      allow update: if isBootstrappedSuperAdmin() &&
+        isValidId(docId) &&
+        isValidGeneratedDocument(incoming()) &&
+        incoming().documentNumber == existing().documentNumber &&
+        incoming().verificationCode == existing().verificationCode &&
+        incoming().studentId == existing().studentId &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().issuedByUid == existing().issuedByUid &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['status', 'revokeReason', 'updatedAt']);
+
+      allow delete: if false;
+    }
+
+    // ---------- Phase 8 Attendance & Clinical Helpers ----------
+
+    function isValidAttendance(data) {
+      return data.attendanceDate is string && data.attendanceDate.size() >= 6 && data.attendanceDate.size() <= 20 &&
+             data.sessionType in ['THEORY', 'PRACTICAL', 'CLINICAL'] &&
+             data.courseId is string && data.courseId.size() >= 1 && data.courseId.size() <= 40 &&
+             data.courseCode is string && data.courseCode.size() >= 2 && data.courseCode.size() <= 20 &&
+             data.courseName is string && data.courseName.size() >= 2 && data.courseName.size() <= 120 &&
+             data.periodLabel is string && data.periodLabel.size() >= 2 && data.periodLabel.size() <= 30 &&
+             isValidOptionalString(data, 'subjectCode', 24) &&
+             isValidOptionalString(data, 'subjectName', 120) &&
+             isValidOptionalString(data, 'wardOrDepartment', 120) &&
+             data.studentDocId is string && data.studentDocId.size() >= 1 && data.studentDocId.size() <= 128 &&
+             data.studentId is string && data.studentId.size() >= 3 && data.studentId.size() <= 40 &&
+             data.studentName is string && data.studentName.size() >= 2 && data.studentName.size() <= 120 &&
+             data.status in ['PRESENT', 'ABSENT', 'LATE', 'EXCUSED'] &&
+             isValidOptionalString(data, 'remarks', 240) &&
+             data.markedByUid is string && data.markedByUid.size() >= 1 && data.markedByUid.size() <= 128 &&
+             data.markedByEmail is string && data.markedByEmail.size() <= 200 &&
+             isTimestampValid(data.createdAt) &&
+             isTimestampValid(data.updatedAt);
+    }
+
+    function isValidClinicalPosting(data) {
+      return data.postingCode is string && data.postingCode.size() >= 3 && data.postingCode.size() <= 40 &&
+             data.studentDocId is string && data.studentDocId.size() >= 1 && data.studentDocId.size() <= 128 &&
+             data.studentId is string && data.studentId.size() >= 3 && data.studentId.size() <= 40 &&
+             data.studentName is string && data.studentName.size() >= 2 && data.studentName.size() <= 120 &&
+             data.courseCode is string && data.courseCode.size() >= 2 && data.courseCode.size() <= 20 &&
+             data.courseName is string && data.courseName.size() >= 2 && data.courseName.size() <= 120 &&
+             data.periodLabel is string && data.periodLabel.size() >= 2 && data.periodLabel.size() <= 30 &&
+             data.hospitalName is string && data.hospitalName.size() >= 2 && data.hospitalName.size() <= 160 &&
+             data.wardDepartment is string && data.wardDepartment.size() >= 2 && data.wardDepartment.size() <= 120 &&
+             data.postingType in ['CLINICAL_POSTING', 'INTERNSHIP', 'COMMUNITY_HEALTH'] &&
+             data.startDate is string && data.startDate.size() >= 4 && data.startDate.size() <= 24 &&
+             data.endDate is string && data.endDate.size() >= 4 && data.endDate.size() <= 24 &&
+             data.requiredHours is int && data.requiredHours >= 1 && data.requiredHours <= 5000 &&
+             data.completedHours is int && data.completedHours >= 0 && data.completedHours <= 6000 &&
+             isValidOptionalString(data, 'supervisorName', 120) &&
+             data.logbookVerified is bool &&
+             data.status in ['PLANNED', 'ACTIVE', 'COMPLETED', 'CANCELLED'] &&
+             isValidOptionalString(data, 'remarks', 240) &&
+             data.updatedByUid is string && data.updatedByUid.size() >= 1 && data.updatedByUid.size() <= 128 &&
+             isTimestampValid(data.createdAt) &&
+             isTimestampValid(data.updatedAt);
+    }
+
+    function isValidPracticalAssessment(data) {
+      return isValidOptionalString(data, 'postingId', 128) &&
+             data.studentDocId is string && data.studentDocId.size() >= 1 && data.studentDocId.size() <= 128 &&
+             data.studentId is string && data.studentId.size() >= 3 && data.studentId.size() <= 40 &&
+             data.studentName is string && data.studentName.size() >= 2 && data.studentName.size() <= 120 &&
+             data.courseCode is string && data.courseCode.size() >= 2 && data.courseCode.size() <= 20 &&
+             data.periodLabel is string && data.periodLabel.size() >= 2 && data.periodLabel.size() <= 30 &&
+             data.assessmentTitle is string && data.assessmentTitle.size() >= 2 && data.assessmentTitle.size() <= 140 &&
+             data.procedureOrSkill is string && data.procedureOrSkill.size() >= 2 && data.procedureOrSkill.size() <= 160 &&
+             data.assessmentDate is string && data.assessmentDate.size() >= 4 && data.assessmentDate.size() <= 24 &&
+             data.evaluatorName is string && data.evaluatorName.size() >= 2 && data.evaluatorName.size() <= 120 &&
+             data.scoreObtained is int && data.scoreObtained >= 0 && data.scoreObtained <= data.maxScore &&
+             data.maxScore is int && data.maxScore >= 1 && data.maxScore <= 500 &&
+             data.outcome in ['COMPETENT', 'NEEDS_PRACTICE', 'ABSENT'] &&
+             isValidOptionalString(data, 'remarks', 240) &&
+             data.recordedByUid is string && data.recordedByUid.size() >= 1 && data.recordedByUid.size() <= 128 &&
+             isTimestampValid(data.createdAt) &&
+             isTimestampValid(data.updatedAt);
+    }
+
+    // ---------- /attendance/{attendanceId} ----------
+    match /attendance/{attendanceId} {
+      allow get: if isSignedIn() && isValidId(attendanceId) && (
+        isBootstrappedSuperAdmin() || resource.data.markedByUid == request.auth.uid
+      );
+      allow list: if isSignedIn() && (
+        isBootstrappedSuperAdmin() || resource.data.markedByUid == request.auth.uid
+      );
+
+      allow create: if isBootstrappedSuperAdmin() &&
+        isValidId(attendanceId) &&
+        incoming().keys().hasAll([
+          'attendanceDate', 'sessionType', 'courseId', 'courseCode', 'courseName',
+          'periodLabel', 'studentDocId', 'studentId', 'studentName', 'status',
+          'markedByUid', 'markedByEmail', 'createdAt', 'updatedAt'
+        ]) &&
+        incoming().keys().hasOnly([
+          'attendanceDate', 'sessionType', 'courseId', 'courseCode', 'courseName',
+          'periodLabel', 'subjectCode', 'subjectName', 'wardOrDepartment',
+          'studentDocId', 'studentId', 'studentName', 'status', 'remarks',
+          'markedByUid', 'markedByEmail', 'createdAt', 'updatedAt'
+        ]) &&
+        incoming().markedByUid == request.auth.uid &&
+        isValidAttendance(incoming());
+
+      allow update: if isBootstrappedSuperAdmin() &&
+        isValidId(attendanceId) &&
+        isValidAttendance(incoming()) &&
+        incoming().attendanceDate == existing().attendanceDate &&
+        incoming().studentId == existing().studentId &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().markedByUid == request.auth.uid &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'status', 'remarks', 'wardOrDepartment', 'markedByUid', 'markedByEmail', 'updatedAt'
+        ]);
+
+      allow delete: if false;
+    }
+
+    // ---------- /clinicalPostings/{postingId} ----------
+    match /clinicalPostings/{postingId} {
+      allow get: if isSignedIn() && isValidId(postingId) && (
+        isBootstrappedSuperAdmin() || resource.data.updatedByUid == request.auth.uid
+      );
+      allow list: if isSignedIn() && (
+        isBootstrappedSuperAdmin() || resource.data.updatedByUid == request.auth.uid
+      );
+
+      allow create: if isBootstrappedSuperAdmin() &&
+        isValidId(postingId) &&
+        incoming().keys().hasAll([
+          'postingCode', 'studentDocId', 'studentId', 'studentName', 'courseCode',
+          'courseName', 'periodLabel', 'hospitalName', 'wardDepartment', 'postingType',
+          'startDate', 'endDate', 'requiredHours', 'completedHours', 'logbookVerified',
+          'status', 'updatedByUid', 'createdAt', 'updatedAt'
+        ]) &&
+        incoming().keys().hasOnly([
+          'postingCode', 'studentDocId', 'studentId', 'studentName', 'courseCode',
+          'courseName', 'periodLabel', 'hospitalName', 'wardDepartment', 'postingType',
+          'startDate', 'endDate', 'requiredHours', 'completedHours', 'supervisorName',
+          'logbookVerified', 'status', 'remarks', 'updatedByUid', 'createdAt', 'updatedAt'
+        ]) &&
+        incoming().updatedByUid == request.auth.uid &&
+        isValidClinicalPosting(incoming());
+
+      allow update: if isBootstrappedSuperAdmin() &&
+        isValidId(postingId) &&
+        isValidClinicalPosting(incoming()) &&
+        incoming().postingCode == existing().postingCode &&
+        incoming().studentId == existing().studentId &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedByUid == request.auth.uid &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'completedHours', 'supervisorName', 'logbookVerified', 'status', 'remarks',
+          'updatedByUid', 'updatedAt'
+        ]);
+
+      allow delete: if false;
+    }
+
+    // ---------- /practicalAssessments/{assessmentId} ----------
+    match /practicalAssessments/{assessmentId} {
+      allow get: if isSignedIn() && isValidId(assessmentId) && (
+        isBootstrappedSuperAdmin() || resource.data.recordedByUid == request.auth.uid
+      );
+      allow list: if isSignedIn() && (
+        isBootstrappedSuperAdmin() || resource.data.recordedByUid == request.auth.uid
+      );
+
+      allow create: if isBootstrappedSuperAdmin() &&
+        isValidId(assessmentId) &&
+        incoming().keys().hasAll([
+          'studentDocId', 'studentId', 'studentName', 'courseCode', 'periodLabel',
+          'assessmentTitle', 'procedureOrSkill', 'assessmentDate', 'evaluatorName',
+          'scoreObtained', 'maxScore', 'outcome', 'recordedByUid', 'createdAt', 'updatedAt'
+        ]) &&
+        incoming().keys().hasOnly([
+          'postingId', 'studentDocId', 'studentId', 'studentName', 'courseCode',
+          'periodLabel', 'assessmentTitle', 'procedureOrSkill', 'assessmentDate',
+          'evaluatorName', 'scoreObtained', 'maxScore', 'outcome', 'remarks',
+          'recordedByUid', 'createdAt', 'updatedAt'
+        ]) &&
+        incoming().recordedByUid == request.auth.uid &&
+        isValidPracticalAssessment(incoming());
+
+      allow update: if isBootstrappedSuperAdmin() &&
+        isValidId(assessmentId) &&
+        isValidPracticalAssessment(incoming()) &&
+        incoming().studentId == existing().studentId &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().recordedByUid == request.auth.uid &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'scoreObtained', 'maxScore', 'outcome', 'remarks', 'recordedByUid', 'updatedAt'
+        ]);
+
+      allow delete: if false;
+    }
+  }
+}

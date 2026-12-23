@@ -1,0 +1,348 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>6-Step Admission Form — NEXORA COLLEGE OF NURSING</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#15345B',
+        'on-primary': '#FFFFFF',
+        'primary-container': '#D5E3FF',
+        'on-primary-container': '#001C3B',
+        'primary-95': '#EBF1FF',
+        'primary-30': '#2B4770',
+        'secondary': '#159C9A',
+        'on-secondary': '#00201F',
+        'secondary-container': '#AEFFFC',
+        'on-secondary-container': '#00201F',
+        'secondary-30': '#00504E',
+        'secondary-40': '#006A68',
+        'background': '#F5F7FA',
+        'on-background': '#172B4D',
+        'surface': '#FFFFFF',
+        'on-surface': '#172B4D',
+        'surface-container-low': '#F1F0F4',
+        'surface-container': '#EEF0FA',
+        'on-surface-variant': '#43474E',
+        'secondary-text': '#718096',
+        'outline': '#74777F',
+        'outline-variant': '#E0E2EC',
+        'success': '#16865B',
+        'on-success': '#FFFFFF',
+        'success-container': '#BFFFDA',
+        'on-success-container': '#002113',
+        'warning': '#E5A323',
+        'on-warning': '#281900',
+        'warning-container': '#FFEEDA',
+        'on-warning-container': '#432C00',
+        'error': '#D94A4A',
+        'on-error': '#111111',
+        'error-container': '#FFDAD6',
+        'on-error-container': '#410002',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '10px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        '2xl': '32px',
+        'section': '24px',
+      },
+      fontFamily: {
+        'display': ['"Wix Madefor Display"', 'sans-serif'],
+        'headline': ['"Wix Madefor Display"', 'sans-serif'],
+        'title': ['"Instrument Sans"', 'sans-serif'],
+        'body': ['"Instrument Sans"', 'sans-serif'],
+        'label': ['"Instrument Sans"', 'sans-serif'],
+        'mono': ['"Red Hat Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '42px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '30px', letterSpacing: '-0.2px', fontWeight: '700' }],
+        'headline-md': ['20px', { lineHeight: '26px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '21px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '18px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '18px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '14px', letterSpacing: '0.4px', fontWeight: '600' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0.2px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Wix+Madefor+Display:wght@600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Red+Hat+Mono:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-background text-on-surface font-body antialiased">
+  <div class="min-h-[884px] max-w-md mx-auto bg-background flex flex-col" data-stitch-vh="min-h-[884px]===min-h-screen">
+    <!-- Contextual Task Flow Header -->
+    <header class="sticky top-0 z-30 bg-surface border-b border-outline-variant px-lg py-md flex flex-col gap-md">
+      <div class="flex items-center justify-between gap-sm">
+        <div class="flex items-center gap-sm">
+          <button type="button" aria-label="Go back" class="p-xs rounded hover:bg-background text-on-surface">
+            <span class="material-symbols-outlined text-[22px]" aria-hidden="true">arrow_back</span>
+          </button>
+          <div>
+            <p class="font-headline text-label-sm text-primary">NEXORA COLLEGE OF NURSING</p>
+            <h1 class="font-headline text-title-md text-on-surface">New Student Admission</h1>
+          </div>
+        </div>
+        <span id="step-counter" class="px-sm py-xs rounded-full bg-primary-95 text-primary font-mono text-label-sm tabular-nums">Step 1 / 6</span>
+      </div>
+
+      <!-- 6-Step Interactive Stepper -->
+      <div class="grid grid-cols-6 gap-xs">
+        <button type="button" onclick="goStep(1)" id="pill-1" class="py-xs rounded-sm bg-primary text-on-primary font-body text-label-sm">1. Bio</button>
+        <button type="button" onclick="goStep(2)" id="pill-2" class="py-xs rounded-sm bg-surface-container-low text-on-surface-variant font-body text-label-sm">2. Acad</button>
+        <button type="button" onclick="goStep(3)" id="pill-3" class="py-xs rounded-sm bg-surface-container-low text-on-surface-variant font-body text-label-sm">3. Course</button>
+        <button type="button" onclick="goStep(4)" id="pill-4" class="py-xs rounded-sm bg-surface-container-low text-on-surface-variant font-body text-label-sm">4. Docs</button>
+        <button type="button" onclick="goStep(5)" id="pill-5" class="py-xs rounded-sm bg-surface-container-low text-on-surface-variant font-body text-label-sm">5. Fees</button>
+        <button type="button" onclick="goStep(6)" id="pill-6" class="py-xs rounded-sm bg-surface-container-low text-on-surface-variant font-body text-label-sm">6. Review</button>
+      </div>
+    </header>
+
+    <main class="flex-1 px-lg py-lg flex flex-col gap-lg">
+      <!-- STEP 1: PERSONAL INFORMATION -->
+      <section id="step-1" class="bg-surface border border-outline-variant rounded-md p-lg flex flex-col gap-md">
+        <h2 class="font-headline text-headline-md text-on-surface">Step 1: Personal Information</h2>
+        <label class="flex flex-col gap-xs">
+          <span class="font-body text-label-lg text-on-surface">Student Full Name *</span>
+          <input type="text" value="Kavya Deshmukh" class="w-full min-h-[48px] px-md rounded border border-outline-variant bg-surface text-body-md">
+        </label>
+        <div class="grid grid-cols-2 gap-sm">
+          <label class="flex flex-col gap-xs">
+            <span class="font-body text-label-lg text-on-surface">Father&#39;s Name *</span>
+            <input type="text" value="Rajesh Deshmukh" class="w-full min-h-[48px] px-md rounded border border-outline-variant bg-surface text-body-md">
+          </label>
+          <label class="flex flex-col gap-xs">
+            <span class="font-body text-label-lg text-on-surface">Mother&#39;s Name *</span>
+            <input type="text" value="Sunita Deshmukh" class="w-full min-h-[48px] px-md rounded border border-outline-variant bg-surface text-body-md">
+          </label>
+        </div>
+        <div class="grid grid-cols-3 gap-sm">
+          <label class="flex flex-col gap-xs">
+            <span class="font-body text-label-lg text-on-surface">DOB *</span>
+            <input type="date" value="2007-05-14" class="w-full min-h-[48px] px-sm rounded border border-outline-variant bg-surface text-body-sm tabular-nums">
+          </label>
+          <label class="flex flex-col gap-xs">
+            <span class="font-body text-label-lg text-on-surface">Gender *</span>
+            <select class="w-full min-h-[48px] px-sm rounded border border-outline-variant bg-surface text-body-md">
+              <option>Female</option>
+              <option>Male</option>
+              <option>Other</option>
+            </select>
+          </label>
+          <label class="flex flex-col gap-xs">
+            <span class="font-body text-label-lg text-on-surface">Blood Group</span>
+            <select class="w-full min-h-[48px] px-sm rounded border border-outline-variant bg-surface text-body-md">
+              <option>O+</option>
+              <option>A+</option>
+              <option>B+</option>
+              <option>AB+</option>
+            </select>
+          </label>
+        </div>
+        <div class="grid grid-cols-2 gap-sm">
+          <label class="flex flex-col gap-xs">
+            <span class="font-body text-label-lg text-on-surface">Mobile Number *</span>
+            <input type="tel" value="+91 98230 11223" class="w-full min-h-[48px] px-md rounded border border-outline-variant bg-surface text-body-md tabular-nums">
+          </label>
+          <label class="flex flex-col gap-xs">
+            <span class="font-body text-label-lg text-on-surface">Aadhaar (Optional)</span>
+            <input type="text" placeholder="XXXX-XXXX-4821" class="w-full min-h-[48px] px-md rounded border border-outline-variant bg-surface font-mono text-mono-md">
+          </label>
+        </div>
+        <label class="flex flex-col gap-xs">
+          <span class="font-body text-label-lg text-on-surface">Permanent Address *</span>
+          <textarea rows="2" class="w-full p-md rounded border border-outline-variant bg-surface text-body-md">Plot 14, Shivaji Nagar, Pune, Maharashtra - 411005</textarea>
+        </label>
+      </section>
+
+      <!-- STEP 2: ACADEMIC INFORMATION -->
+      <section id="step-2" hidden class="bg-surface border border-outline-variant rounded-md p-lg flex flex-col gap-md">
+        <h2 class="font-headline text-headline-md text-on-surface">Step 2: Academic Information</h2>
+        <label class="flex flex-col gap-xs">
+          <span class="font-body text-label-lg text-on-surface">Previous Qualification *</span>
+          <select class="w-full min-h-[48px] px-md rounded border border-outline-variant bg-surface text-body-md">
+            <option>10+2 (PCB / Science)</option>
+            <option>10+2 (Arts / Commerce - ANM/GNM)</option>
+            <option>10th Standard</option>
+          </select>
+        </label>
+        <div class="p-md rounded bg-background border border-outline-variant flex flex-col gap-sm">
+          <p class="font-body text-label-lg text-primary">10th Board Details</p>
+          <div class="grid grid-cols-3 gap-sm">
+            <input type="text" value="CBSE" aria-label="10th Board" class="min-h-[44px] px-sm rounded border border-outline-variant bg-surface text-body-sm">
+            <input type="text" value="2023" aria-label="10th Passing Year" class="min-h-[44px] px-sm rounded border border-outline-variant bg-surface text-body-sm tabular-nums">
+            <input type="text" value="88.4%" aria-label="10th Marks" class="min-h-[44px] px-sm rounded border border-outline-variant bg-surface text-body-sm tabular-nums">
+          </div>
+        </div>
+        <div class="p-md rounded bg-background border border-outline-variant flex flex-col gap-sm">
+          <p class="font-body text-label-lg text-primary">12th Board Details (Where Applicable)</p>
+          <div class="grid grid-cols-3 gap-sm">
+            <input type="text" value="State Board" aria-label="12th Board" class="min-h-[44px] px-sm rounded border border-outline-variant bg-surface text-body-sm">
+            <input type="text" value="2025" aria-label="12th Passing Year" class="min-h-[44px] px-sm rounded border border-outline-variant bg-surface text-body-sm tabular-nums">
+            <input type="text" value="84.2%" aria-label="12th Marks" class="min-h-[44px] px-sm rounded border border-outline-variant bg-surface text-body-sm tabular-nums">
+          </div>
+        </div>
+        <label class="flex flex-col gap-xs">
+          <span class="font-body text-label-lg text-on-surface">Previous School / College *</span>
+          <input type="text" value="Fergusson Junior College, Pune" class="w-full min-h-[48px] px-md rounded border border-outline-variant bg-surface text-body-md">
+        </label>
+      </section>
+
+      <!-- STEP 3: ADMISSION INFORMATION -->
+      <section id="step-3" hidden class="bg-surface border border-outline-variant rounded-md p-lg flex flex-col gap-md">
+        <h2 class="font-headline text-headline-md text-on-surface">Step 3: Admission Information</h2>
+        <div class="grid grid-cols-2 gap-sm">
+          <label class="flex flex-col gap-xs">
+            <span class="font-body text-label-lg text-on-surface">Admission No *</span>
+            <input type="text" value="NX-ADM-2026-089" class="min-h-[48px] px-md rounded border border-outline-variant bg-surface-container-low font-mono text-mono-md">
+          </label>
+          <label class="flex flex-col gap-xs">
+            <span class="font-body text-label-lg text-on-surface">Registration No</span>
+            <input type="text" value="NX-REG-26089" class="min-h-[48px] px-md rounded border border-outline-variant bg-surface font-mono text-mono-md">
+          </label>
+        </div>
+        <label class="flex flex-col gap-xs">
+          <span class="font-body text-label-lg text-on-surface">Course Selection *</span>
+          <select class="w-full min-h-[48px] px-md rounded border border-outline-variant bg-surface text-body-md">
+            <option>B.Sc Nursing — 4 Years (Semester 1 to 8)</option>
+            <option>GNM — 3 Years (Year 1 to 3)</option>
+            <option>ANM — 2 Years (Year 1 to 2)</option>
+          </select>
+        </label>
+        <div class="grid grid-cols-2 gap-sm">
+          <label class="flex flex-col gap-xs">
+            <span class="font-body text-label-lg text-on-surface">Academic Session *</span>
+            <input type="text" value="2026–2027" class="min-h-[48px] px-md rounded border border-outline-variant bg-surface text-body-md tabular-nums">
+          </label>
+          <label class="flex flex-col gap-xs">
+            <span class="font-body text-label-lg text-on-surface">Entry Level *</span>
+            <input type="text" value="Semester 1" class="min-h-[48px] px-md rounded border border-outline-variant bg-surface text-body-md">
+          </label>
+        </div>
+      </section>
+
+      <!-- STEP 4: DOCUMENTS -->
+      <section id="step-4" hidden class="bg-surface border border-outline-variant rounded-md p-lg flex flex-col gap-md">
+        <h2 class="font-headline text-headline-md text-on-surface">Step 4: Document Verification</h2>
+        <ul class="divide-y divide-outline-variant">
+          <li class="py-sm flex items-center justify-between">
+            <span class="font-body text-body-md text-on-surface">Passport Photograph &amp; Signature</span>
+            <span class="px-sm py-xs rounded-full bg-success-container text-on-success-container font-body text-label-sm">Uploaded</span>
+          </li>
+          <li class="py-sm flex items-center justify-between">
+            <span class="font-body text-body-md text-on-surface">10th &amp; 12th Marksheets</span>
+            <span class="px-sm py-xs rounded-full bg-success-container text-on-success-container font-body text-label-sm">Uploaded</span>
+          </li>
+          <li class="py-sm flex items-center justify-between">
+            <span class="font-body text-body-md text-on-surface">Transfer &amp; Character Certificate</span>
+            <span class="px-sm py-xs rounded-full bg-warning-container text-on-warning-container font-body text-label-sm">Pending</span>
+          </li>
+          <li class="py-sm flex items-center justify-between">
+            <span class="font-body text-body-md text-on-surface">Identity Proof (Aadhaar)</span>
+            <span class="px-sm py-xs rounded-full bg-success-container text-on-success-container font-body text-label-sm">Uploaded</span>
+          </li>
+        </ul>
+      </section>
+
+      <!-- STEP 5: FEE CONFIGURATION -->
+      <section id="step-5" hidden class="bg-surface border border-outline-variant rounded-md p-lg flex flex-col gap-md">
+        <h2 class="font-headline text-headline-md text-on-surface">Step 5: Fee Configuration</h2>
+        <div class="divide-y divide-outline-variant text-body-md">
+          <div class="py-xs flex justify-between"><span>Admission Fee</span><span class="tabular-nums">₹10,000</span></div>
+          <div class="py-xs flex justify-between"><span>Tuition Fee (Sem 1)</span><span class="tabular-nums">₹45,000</span></div>
+          <div class="py-xs flex justify-between"><span>Practical &amp; Clinical Fee</span><span class="tabular-nums">₹12,000</span></div>
+          <div class="py-xs flex justify-between"><span>Examination &amp; Centre Fee</span><span class="tabular-nums">₹3,500</span></div>
+          <div class="py-xs flex justify-between text-success"><span>Merit Concession</span><span class="tabular-nums">- ₹5,000</span></div>
+          <div class="pt-sm flex justify-between font-headline text-title-md text-primary">
+            <span>Total Payable</span>
+            <span class="tabular-nums">₹65,500</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- STEP 6: FINAL REVIEW -->
+      <section id="step-6" hidden class="bg-surface border border-outline-variant rounded-md p-lg flex flex-col gap-md">
+        <h2 class="font-headline text-headline-md text-on-surface">Step 6: Final Review &amp; Submit</h2>
+        <div class="p-md rounded bg-primary-95 border border-primary-container flex flex-col gap-xs">
+          <p class="font-headline text-title-md text-primary">Kavya Deshmukh</p>
+          <p class="font-mono text-mono-md text-on-primary-container">NX-ADM-2026-089 • B.Sc Nursing (Sem 1)</p>
+          <p class="font-body text-body-sm text-on-primary-container tabular-nums">Net Payable: ₹65,500 (2 Installments)</p>
+        </div>
+        <div class="flex items-center gap-sm p-md rounded bg-success-container text-on-success-container">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">check_circle</span>
+          <span class="font-body text-body-sm">All mandatory academic and personal records verified.</span>
+        </div>
+        <button type="button" class="w-full min-h-[48px] rounded bg-primary text-on-primary font-body text-label-lg">
+          Submit Admission &amp; Generate ID
+        </button>
+      </section>
+    </main>
+
+    <!-- Wizard Navigation Footer -->
+    <footer class="sticky bottom-0 z-20 bg-surface border-t border-outline-variant px-lg py-md flex items-center justify-between gap-md">
+      <button type="button" onclick="prevStep()" class="min-h-[48px] px-lg rounded border border-outline-variant bg-surface text-on-surface font-body text-label-lg">Previous</button>
+      <button type="button" onclick="nextStep()" id="btn-next-step" class="flex-1 min-h-[48px] px-lg rounded bg-primary text-on-primary font-body text-label-lg">Save &amp; Continue</button>
+    </footer>
+  </div>
+
+  <script>
+    var currentStep = 1;
+    function goStep(n) {
+      currentStep = n;
+      for (var i = 1; i <= 6; i++) {
+        document.getElementById('step-' + i).hidden = (i !== n);
+        var pill = document.getElementById('pill-' + i);
+        pill.className = (i === n)
+          ? 'py-xs rounded-sm bg-primary text-on-primary font-body text-label-sm'
+          : (i < n ? 'py-xs rounded-sm bg-secondary-container text-on-secondary-container font-body text-label-sm' : 'py-xs rounded-sm bg-surface-container-low text-on-surface-variant font-body text-label-sm');
+      }
+      document.getElementById('step-counter').textContent = 'Step ' + n + ' / 6';
+      document.getElementById('btn-next-step').textContent = (n === 6) ? 'Confirm & Submit' : 'Save & Continue';
+    }
+    function nextStep() { if (currentStep < 6) goStep(currentStep + 1); }
+    function prevStep() { if (currentStep > 1) goStep(currentStep - 1); }
+  </script>
+
+
+</body></html>

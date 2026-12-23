@@ -1,0 +1,259 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Fee Management — NEXORA COLLEGE OF NURSING</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#15345B',
+        'on-primary': '#FFFFFF',
+        'primary-container': '#D5E3FF',
+        'on-primary-container': '#001C3B',
+        'primary-95': '#EBF1FF',
+        'primary-30': '#2B4770',
+        'secondary': '#159C9A',
+        'on-secondary': '#00201F',
+        'secondary-container': '#AEFFFC',
+        'on-secondary-container': '#00201F',
+        'secondary-30': '#00504E',
+        'secondary-40': '#006A68',
+        'background': '#F5F7FA',
+        'on-background': '#172B4D',
+        'surface': '#FFFFFF',
+        'on-surface': '#172B4D',
+        'surface-container-low': '#F1F0F4',
+        'surface-container': '#EEF0FA',
+        'on-surface-variant': '#43474E',
+        'secondary-text': '#718096',
+        'outline': '#74777F',
+        'outline-variant': '#E0E2EC',
+        'success': '#16865B',
+        'on-success': '#FFFFFF',
+        'success-container': '#BFFFDA',
+        'on-success-container': '#002113',
+        'warning': '#E5A323',
+        'on-warning': '#281900',
+        'warning-container': '#FFEEDA',
+        'on-warning-container': '#432C00',
+        'error': '#D94A4A',
+        'on-error': '#111111',
+        'error-container': '#FFDAD6',
+        'on-error-container': '#410002',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '10px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        '2xl': '32px',
+        'section': '24px',
+      },
+      fontFamily: {
+        'display': ['"Wix Madefor Display"', 'sans-serif'],
+        'headline': ['"Wix Madefor Display"', 'sans-serif'],
+        'title': ['"Instrument Sans"', 'sans-serif'],
+        'body': ['"Instrument Sans"', 'sans-serif'],
+        'label': ['"Instrument Sans"', 'sans-serif'],
+        'mono': ['"Red Hat Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '42px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '30px', letterSpacing: '-0.2px', fontWeight: '700' }],
+        'headline-md': ['20px', { lineHeight: '26px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '21px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '18px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '18px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '14px', letterSpacing: '0.4px', fontWeight: '600' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0.2px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Wix+Madefor+Display:wght@600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Red+Hat+Mono:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-background text-on-surface font-body antialiased">
+  <div class="min-h-[884px] max-w-md mx-auto bg-background flex flex-col pb-24" data-stitch-vh="min-h-[884px]===min-h-screen">
+    <!-- Top App Bar -->
+    <header class="sticky top-0 z-30 bg-primary text-on-primary px-lg py-md flex items-center justify-between gap-sm border-b border-primary-30">
+      <div class="flex items-center gap-sm">
+        <button type="button" aria-label="Go back" class="p-xs rounded hover:bg-primary-30">
+          <span class="material-symbols-outlined text-[22px]" aria-hidden="true">arrow_back</span>
+        </button>
+        <div>
+          <p class="font-headline text-label-sm text-secondary-container">NEXORA COLLEGE OF NURSING</p>
+          <h1 class="font-headline text-title-md text-on-primary">Fee Management &amp; Ledger</h1>
+        </div>
+      </div>
+      <span class="px-sm py-xs rounded-full bg-secondary text-on-secondary font-body text-label-sm">Accountant</span>
+    </header>
+
+    <main class="px-lg pt-lg flex flex-col gap-lg">
+      <!-- Daily Collection Summary -->
+      <section class="grid grid-cols-2 gap-sm">
+        <article class="bg-surface border border-outline-variant rounded-md p-md flex flex-col gap-xs">
+          <span class="font-body text-label-sm text-on-surface-variant">Today&#39;s Collection</span>
+          <p class="font-headline text-headline-md text-success tabular-nums">₹2,48,500</p>
+          <span class="font-body text-body-sm text-on-surface-variant tabular-nums">14 Receipts Issued</span>
+        </article>
+        <article class="bg-surface border border-outline-variant rounded-md p-md flex flex-col gap-xs">
+          <span class="font-body text-label-sm text-on-surface-variant">Overdue Accounts</span>
+          <p class="font-headline text-headline-md text-on-error-container tabular-nums">38</p>
+          <span class="font-body text-body-sm text-on-surface-variant tabular-nums">₹8,12,000 Pending</span>
+        </article>
+      </section>
+
+      <!-- Student Fee Search -->
+      <div class="relative flex items-center">
+        <span class="material-symbols-outlined absolute left-md text-on-surface-variant text-[20px]" aria-hidden="true">search</span>
+        <input type="search" placeholder="Search Student ID, Name, or Receipt #..." class="w-full min-h-[48px] pl-10 pr-md rounded-md bg-surface border border-outline-variant text-body-md">
+      </div>
+
+      <!-- Student Fee Ledger & Payment Entry -->
+      <section class="bg-surface border border-outline-variant rounded-md p-lg flex flex-col gap-md">
+        <div class="flex items-start justify-between gap-sm pb-md border-b border-outline-variant">
+          <div>
+            <h2 class="font-headline text-title-md text-on-surface">Rohan Kulkarni</h2>
+            <p class="font-mono text-mono-md text-primary tabular-nums">NX-2024-0087 • GNM Year 2</p>
+          </div>
+          <span class="px-sm py-xs rounded-full bg-warning-container text-on-warning-container font-body text-label-sm">Partial Paid</span>
+        </div>
+
+        <div class="grid grid-cols-3 gap-sm text-center">
+          <div class="p-sm rounded bg-background">
+            <p class="font-body text-body-sm text-on-surface-variant">Total Fee</p>
+            <p class="font-body text-label-lg text-on-surface tabular-nums">₹72,000</p>
+          </div>
+          <div class="p-sm rounded bg-success-container">
+            <p class="font-body text-body-sm text-on-success-container">Paid</p>
+            <p class="font-body text-label-lg text-on-success-container tabular-nums">₹45,000</p>
+          </div>
+          <div class="p-sm rounded bg-background">
+            <p class="font-body text-body-sm text-on-surface-variant">Balance</p>
+            <p class="font-body text-label-lg text-on-error-container tabular-nums">₹27,000</p>
+          </div>
+        </div>
+
+        <!-- Payment Entry Form -->
+        <form class="flex flex-col gap-sm pt-sm border-t border-outline-variant" onsubmit="event.preventDefault();">
+          <p class="font-headline text-label-lg text-primary">Record Installment Payment</p>
+          <div class="grid grid-cols-2 gap-sm">
+            <label class="flex flex-col gap-xs">
+              <span class="font-body text-body-sm text-on-surface-variant">Amount (₹) *</span>
+              <input type="number" value="27000" class="min-h-[44px] px-md rounded border border-outline-variant bg-surface text-body-md tabular-nums">
+            </label>
+            <label class="flex flex-col gap-xs">
+              <span class="font-body text-body-sm text-on-surface-variant">Payment Mode *</span>
+              <select class="min-h-[44px] px-sm rounded border border-outline-variant bg-surface text-body-md">
+                <option>UPI / QR</option>
+                <option>NEFT / Bank</option>
+                <option>Cash</option>
+                <option>DD / Cheque</option>
+              </select>
+            </label>
+          </div>
+          <button type="submit" class="w-full min-h-[48px] rounded bg-primary text-on-primary font-body text-label-lg flex items-center justify-center gap-xs">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">receipt_long</span>
+            Record Payment &amp; Print Receipt
+          </button>
+        </form>
+      </section>
+
+      <!-- Course-wise Fee Structure Quick View -->
+      <section class="bg-surface border border-outline-variant rounded-md p-lg flex flex-col gap-sm">
+        <div class="flex items-center justify-between">
+          <h2 class="font-headline text-title-md text-on-surface">Course Fee Structures</h2>
+          <span class="font-body text-label-sm text-secondary-30">2026–27</span>
+        </div>
+        <div class="divide-y divide-outline-variant text-body-md">
+          <div class="py-sm flex items-center justify-between">
+            <div>
+              <p class="font-body text-label-lg text-on-surface">ANM (2 Years)</p>
+              <p class="font-body text-body-sm text-on-surface-variant">Year-wise • 2 Installments/yr</p>
+            </div>
+            <span class="font-body text-label-lg text-primary tabular-nums">₹54,000 / yr</span>
+          </div>
+          <div class="py-sm flex items-center justify-between">
+            <div>
+              <p class="font-body text-label-lg text-on-surface">GNM (3 Years)</p>
+              <p class="font-body text-body-sm text-on-surface-variant">Year-wise • 2 Installments/yr</p>
+            </div>
+            <span class="font-body text-label-lg text-primary tabular-nums">₹72,000 / yr</span>
+          </div>
+          <div class="py-sm flex items-center justify-between">
+            <div>
+              <p class="font-body text-label-lg text-on-surface">B.Sc Nursing (4 Years)</p>
+              <p class="font-body text-body-sm text-on-surface-variant">Semester-wise (Sem 1–8)</p>
+            </div>
+            <span class="font-body text-label-lg text-primary tabular-nums">₹58,500 / sem</span>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Bottom Android Navigation -->
+    <nav aria-label="Fee navigation" class="fixed bottom-0 left-0 right-0 max-w-md mx-auto z-30 bg-surface border-t border-outline-variant px-sm py-xs grid grid-cols-5">
+      <a href="#" class="flex flex-col items-center gap-xs py-xs text-on-surface-variant">
+        <span class="material-symbols-outlined text-[22px]" aria-hidden="true">dashboard</span>
+        <span class="font-body text-label-sm">Home</span>
+      </a>
+      <a href="#" class="flex flex-col items-center gap-xs py-xs text-on-surface-variant">
+        <span class="material-symbols-outlined text-[22px]" aria-hidden="true">groups</span>
+        <span class="font-body text-label-sm">Students</span>
+      </a>
+      <a href="#" class="flex flex-col items-center gap-xs py-xs text-primary">
+        <span class="material-symbols-outlined text-[22px]" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">account_balance_wallet</span>
+        <span class="font-body text-label-sm">Fees</span>
+      </a>
+      <a href="#" class="flex flex-col items-center gap-xs py-xs text-on-surface-variant">
+        <span class="material-symbols-outlined text-[22px]" aria-hidden="true">assignment</span>
+        <span class="font-body text-label-sm">Exams</span>
+      </a>
+      <a href="#" class="flex flex-col items-center gap-xs py-xs text-on-surface-variant">
+        <span class="material-symbols-outlined text-[22px]" aria-hidden="true">campaign</span>
+        <span class="font-body text-label-sm">Notices</span>
+      </a>
+    </nav>
+  </div>
+
+
+</body></html>
